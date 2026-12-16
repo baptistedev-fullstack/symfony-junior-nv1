@@ -67,6 +67,16 @@ class ProfileTest extends WebTestCase
         $this->assertSelectorNotExists('.flash');
     }
 
+    public function testSameNameChangesNothing(): void
+    {
+        $this->logIn($this->client, rememberMe: true);
+        $cookies = $this->cookies();
+
+        $this->changeName(' Lea ');
+
+        $this->assertNothingChanged($cookies);
+    }
+
     public function testInvalidFormDoesNotChangeTheDisplayedName(): void
     {
         $this->logIn($this->client);
@@ -125,13 +135,14 @@ class ProfileTest extends WebTestCase
     }
 
     #[DataProvider('ownEmail')]
-    public function testOwnCurrentEmailIsNotAlreadyTaken(string $email): void
+    public function testOwnCurrentEmailChangesNothing(string $email): void
     {
-        $this->logIn($this->client);
+        $this->logIn($this->client, rememberMe: true);
+        $cookies = $this->cookies();
 
         $this->changeEmail($email);
 
-        $this->assertResponseRedirects('/profil', 303);
+        $this->assertNothingChanged($cookies);
     }
 
     /**
@@ -228,6 +239,45 @@ class ProfileTest extends WebTestCase
         $this->assertResponseRedirects('/profil');
     }
 
+    /**
+     * Les deux navigateurs partagent la même session : la mise à jour faite pour l'un servirait à l'autre.
+     */
+    #[DataProvider('credentialChanges')]
+    public function testCopiedSessionIsClosed(string $change, string $value, string $flash): void
+    {
+        $this->logIn($this->client);
+        $copy = $this->copySession($this->client);
+
+        $this->{$change}($value);
+
+        $this->assertIsLoggedOut($copy);
+        $this->client->followRedirect();
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextSame('.flash-success', $flash);
+        // La page sensible reste ouverte à l'auteur : la preuve récente a suivi la session.
+        $this->client->request('GET', '/profil/email');
+        $this->assertResponseIsSuccessful();
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function credentialChanges(): iterable
+    {
+        yield 'email' => ['changeEmail', 'nouvelle@example.com', 'Adresse email modifiée.'];
+        yield 'mot de passe' => ['changePassword', self::NEW_PASSWORD, 'Mot de passe modifié. Vos autres appareils sont déconnectés.'];
+    }
+
+    public function testPasswordFieldAsksForANewPassword(): void
+    {
+        $this->logIn($this->client);
+
+        $this->client->request('GET', '/profil/mot-de-passe');
+
+        $this->assertSelectorTextSame('label[for="new_password_password_first"]', 'Nouveau mot de passe');
+        $this->assertSelectorTextContains('#new_password_password_first_help', 'Au moins 12 caractères');
+    }
+
     public function testPasswordChangeCancelsRememberMeElsewhere(): void
     {
         $other = $this->otherDevice(rememberMe: true);
@@ -316,6 +366,29 @@ class ProfileTest extends WebTestCase
             'new_password[password][first]' => $first,
             'new_password[password][second]' => $second ?? $first,
         ]);
+    }
+
+    /**
+     * @return array<string, string|null>
+     */
+    private function cookies(): array
+    {
+        $jar = $this->client->getCookieJar();
+
+        return ['session' => $jar->get('MOCKSESSID')?->getValue(), 'souvenir' => $jar->get('REMEMBERME')?->getValue()];
+    }
+
+    /**
+     * @param array<string, string|null> $cookies
+     */
+    private function assertNothingChanged(array $cookies): void
+    {
+        $this->assertResponseRedirects('/profil', 303);
+        $this->assertSame($cookies, $this->cookies());
+        // Le cookie refait dans la même seconde serait identique : on vérifie qu'aucun n'est envoyé.
+        $this->assertResponseNotHasCookie('REMEMBERME');
+        $this->client->followRedirect();
+        $this->assertSelectorNotExists('.flash');
     }
 
     /**

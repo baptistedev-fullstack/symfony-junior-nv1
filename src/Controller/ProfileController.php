@@ -45,6 +45,10 @@ final class ProfileController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if ($data->name === $member->getName()) {
+                return $this->redirectToRoute('app_profile', status: Response::HTTP_SEE_OTHER);
+            }
+
             $member->rename((string) $data->name);
             $entityManager->flush();
             $this->addFlash('success', 'Profil modifié.');
@@ -56,7 +60,8 @@ final class ProfileController extends AbstractController
     }
 
     /**
-     * Après cinq minutes, un envoi est refusé sans être gardé : la personne confirme, arrive sur son profil et recommence.
+     * Après cinq minutes, un envoi est refusé sans être gardé : la personne confirme puis recommence. Elle arrive
+     * sur son profil ou, si elle avait abandonné une confirmation, sur la page demandée à ce moment-là.
      */
     #[IsGranted(new Expression(SensitiveAction::NOT_IMPERSONATING), message: SensitiveAction::REFUSAL)]
     #[IsGranted('IS_AUTHENTICATED_VERY_RECENTLY')]
@@ -69,10 +74,15 @@ final class ProfileController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // EmailData a déjà donné à la saisie la même écriture qu'en base.
+            if ($data->email === $previousEmail) {
+                return $this->redirectToRoute('app_profile', status: Response::HTTP_SEE_OTHER);
+            }
+
             $member->changeEmail((string) $data->email);
 
             if ($saver->save($member, $form->get('email'))) {
-                $this->renewRememberMe($request, $member, $rememberMe);
+                $this->renewAccess($request, $member, $rememberMe);
                 $this->addFlash('success', 'Adresse email modifiée.');
 
                 return $this->redirectToRoute('app_profile', status: Response::HTTP_SEE_OTHER);
@@ -100,8 +110,8 @@ final class ProfileController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $member->changePassword($hasher->hashPassword($member, (string) $data->password));
             $entityManager->flush();
-            $this->renewRememberMe($request, $member, $rememberMe);
-            // Symfony compare le mot de passe de chaque session à celui de la base : seule celle-ci vient d'être mise à jour.
+            // Symfony ferme les autres sessions : leur mot de passe n'est plus celui de la base.
+            $this->renewAccess($request, $member, $rememberMe);
             $this->addFlash('success', 'Mot de passe modifié. Vos autres appareils sont déconnectés.');
 
             return $this->redirectToRoute('app_profile', status: Response::HTTP_SEE_OTHER);
@@ -111,12 +121,17 @@ final class ProfileController extends AbstractController
     }
 
     /**
-     * Le cookie « se souvenir de moi » est signé avec l'email et le mot de passe : les anciens ne valent plus rien.
-     * Cet appareil en reçoit un nouveau, seulement s'il en avait un.
+     * Garde cet appareil connecté après un changement d'email ou de mot de passe, et lui seul.
      */
-    private function renewRememberMe(Request $request, Member $member, RememberMeHandlerInterface $rememberMe): void
+    private function renewAccess(Request $request, Member $member, RememberMeHandlerInterface $rememberMe): void
     {
-        if ($request->cookies->has(PasswordConfirmation::REMEMBER_ME_COOKIE)) {
+        // Symfony ne renouvelle la session qu'à la connexion. Celle-ci va être mise à jour : sans nouvel identifiant,
+        // une copie volée de son cookie resterait connectée.
+        $request->getSession()->migrate(true);
+
+        // Le cookie « se souvenir de moi » est signé avec l'email et le mot de passe : les anciens ne valent plus rien.
+        // Cet appareil en reçoit un nouveau, seulement s'il en avait un.
+        if (PasswordConfirmation::hasRememberMeCookie($request)) {
             $rememberMe->createRememberMeCookie($member);
         }
     }

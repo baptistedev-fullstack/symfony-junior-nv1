@@ -149,6 +149,27 @@ class SudoTest extends WebTestCase
         yield 'après deux erreurs' => [['erreur', 'encore une erreur', self::PASSWORD]];
     }
 
+    /**
+     * Sinon, la copie profiterait de la preuve récente sans connaître le mot de passe.
+     */
+    public function testCopiedSessionDoesNotInheritTheConfirmation(): void
+    {
+        $this->logIn($this->client);
+        $copy = $this->copySession($this->client);
+        $this->askForConfirmation();
+
+        $this->confirm();
+
+        $this->assertResponseRedirects('http://localhost/profil/email');
+        $this->assertCount(1, $this->sessionCookies(), 'La session doit être renouvelée une seule fois.');
+        $copy->request('GET', '/profil/email');
+        $this->assertTrue($copy->getResponse()->isRedirect());
+        $copy->request('GET', '/profil');
+        $this->assertTrue($copy->getResponse()->isRedirect());
+        $this->client->followRedirect();
+        $this->assertResponseIsSuccessful();
+    }
+
     public function testConfirmingDoesNotRememberSomeoneWhoDidNotAsk(): void
     {
         $this->logIn($this->client);
@@ -301,6 +322,17 @@ class SudoTest extends WebTestCase
     private function confirm(string $password = self::PASSWORD): void
     {
         $this->client->submitForm('Confirmer', ['_password' => $password]);
+    }
+
+    /**
+     * @return list<string> les cookies de session envoyés par la dernière réponse
+     */
+    private function sessionCookies(): array
+    {
+        return array_values(array_filter(
+            $this->client->getResponse()->headers->all('set-cookie'),
+            static fn (?string $cookie): bool => str_starts_with((string) $cookie, 'MOCKSESSID='),
+        ));
     }
 
     private function closeBrowser(): void

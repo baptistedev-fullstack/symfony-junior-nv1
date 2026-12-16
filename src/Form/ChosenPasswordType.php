@@ -14,6 +14,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class ChosenPasswordType extends AbstractType
 {
+    public const HELP = 'Au moins 12 caractères. Les espaces, les accents et les emojis sont acceptés.';
+
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
@@ -25,7 +27,7 @@ class ChosenPasswordType extends AbstractType
             ],
             'first_options' => [
                 'label' => 'Mot de passe',
-                'help' => 'Au moins 12 caractères. Les espaces, les accents et les emojis sont acceptés.',
+                'help' => self::HELP,
             ],
             'second_options' => ['label' => 'Confirmez le mot de passe'],
         ]);

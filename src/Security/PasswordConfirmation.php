@@ -19,7 +19,7 @@ use Symfony\Component\Security\Http\SecurityRequestAttributes;
 final class PasswordConfirmation
 {
     /** Nom par défaut du cookie « se souvenir de moi ». */
-    public const REMEMBER_ME_COOKIE = 'REMEMBERME';
+    private const REMEMBER_ME_COOKIE = 'REMEMBERME';
 
     /** En session : absent hors confirmation, sinon vrai si la personne avait ce cookie. */
     private const SESSION_KEY = 'password_confirmation';
@@ -38,7 +38,7 @@ final class PasswordConfirmation
 
         if (null !== $session->remove(SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE)) {
             // Retenu dès maintenant : Symfony efface le cookie à chaque mot de passe erroné.
-            $session->set(self::SESSION_KEY, $request->cookies->has(self::REMEMBER_ME_COOKIE));
+            $session->set(self::SESSION_KEY, self::hasRememberMeCookie($request));
         } elseif (!$afterError) {
             $session->remove(self::SESSION_KEY);
         }
@@ -51,15 +51,33 @@ final class PasswordConfirmation
         return true === $request->getSession()->get(self::SESSION_KEY);
     }
 
+    /**
+     * La présence du cookie suffit, sans vérifier sa signature : la réponse ne sert qu'à en refaire un pour
+     * le membre déjà reconnu par son mot de passe. Un faux cookie ne donne donc accès à aucun autre compte.
+     */
+    public static function hasRememberMeCookie(Request $request): bool
+    {
+        return $request->cookies->has(self::REMEMBER_ME_COOKIE);
+    }
+
     #[AsEventListener]
     public function onLogin(LoginSuccessEvent $event): void
     {
-        $event->getRequest()->getSession()->remove(self::SESSION_KEY);
+        $session = $event->getRequest()->getSession();
+        $session->remove(self::SESSION_KEY);
 
-        $previous = $event->getPreviousToken()?->getUserIdentifier();
-        if (null !== $previous && $previous !== $event->getUser()->getUserIdentifier()) {
+        $previous = $event->getPreviousToken();
+        if (null === $previous) {
+            return;
+        }
+
+        if ($previous->getUserIdentifier() !== $event->getUser()->getUserIdentifier()) {
             // Un autre membre se connecte : la page demandée par le premier ne le concerne pas.
             $event->setResponse(new RedirectResponse($this->urlGenerator->generate('app_profile')));
+        } elseif ($previous::class === $event->getAuthenticatedToken()::class) {
+            // Le seul cas où Symfony garde l'identifiant de session : le même membre, déjà connecté par mot de passe.
+            // Sans ce changement, une copie volée du cookie de session profiterait de la preuve récente.
+            $session->migrate(true);
         }
     }
 }

@@ -15,7 +15,9 @@ class NewPasswordType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('password', ChosenPasswordType::class)
+            ->add('password', ChosenPasswordType::class, [
+                'first_options' => ['label' => 'Nouveau mot de passe', 'help' => ChosenPasswordType::HELP],
+            ])
         ;
     }
 

@@ -45,6 +45,21 @@ trait MemberTrait
     }
 
     /**
+     * Un second navigateur qui a volé le cookie de session du premier, sans celui de « se souvenir de moi ».
+     */
+    private function copySession(KernelBrowser $client): KernelBrowser
+    {
+        $cookie = $client->getCookieJar()->get('MOCKSESSID');
+        $this->assertNotNull($cookie);
+        $copy = new KernelBrowser($client->getKernel());
+        $copy->getCookieJar()->set($cookie);
+        $copy->request('GET', '/profil');
+        $this->assertSame(200, $copy->getResponse()->getStatusCode(), 'La copie doit marcher avant l\'action testée.');
+
+        return $copy;
+    }
+
+    /**
      * Les tentatives ratées sont gardées dans un cache sur disque, que le retour en arrière de la base n'efface pas.
      */
     private function clearLoginAttempts(): void
