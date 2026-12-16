@@ -53,6 +53,9 @@ final class MemberController extends AbstractController
 
     /**
      * Reçoit le statut voulu, et non l'ordre de l'inverser : un double clic n'annule rien.
+     *
+     * Limite acceptée : le droit est vérifié au début de la requête. Un membre promu pendant celle-ci peut encore être désactivé ;
+     * un responsable peut ensuite le réactiver.
      */
     #[IsGranted(MemberVoter::CHANGE_STATUS, subject: 'member')]
     #[Route('/admin/membres/{id:member}/statut', name: 'app_admin_member_status', requirements: ['id' => self::ID], methods: ['POST'])]
@@ -75,6 +78,8 @@ final class MemberController extends AbstractController
 
     /**
      * L'ordre compte, car Symfony s'arrête au premier refus : on ne demande son mot de passe qu'à une personne qui a le droit.
+     * Le refus pendant un emprunt est une défense qu'on ne peut pas atteindre aujourd'hui : seul un simple membre peut être emprunté,
+     * et le voter le refuse avant.
      */
     #[IsGranted(MemberVoter::CHANGE_ROLE, subject: 'member')]
     #[IsGranted(new Expression(SensitiveAction::NOT_IMPERSONATING), message: SensitiveAction::REFUSAL)]

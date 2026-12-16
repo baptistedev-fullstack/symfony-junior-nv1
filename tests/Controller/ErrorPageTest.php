@@ -2,7 +2,6 @@
 
 namespace App\Tests\Controller;
 
-use App\Security\Role;
 use App\Tests\MemberTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -26,7 +25,6 @@ class ErrorPageTest extends WebTestCase
         $this->assertSame('/', $crawler->filter('main a')->attr('href'));
         // Elle garde la mise en page du site.
         $this->assertSelectorExists('header nav');
-        $this->assertSelectorNotExists('.impersonation');
     }
 
     public function testNotFoundPageDoesNotOfferToLogInToALoggedInMember(): void
@@ -39,7 +37,7 @@ class ErrorPageTest extends WebTestCase
         $client->request('GET', '/cette-page-n-existe-pas');
 
         $this->assertResponseStatusCodeSame(404);
-        $this->assertSelectorNotExists('a[href="/connexion"]');
+        $this->assertSelectorNotExists('a[href="/connexion"], a[href="/inscription"]');
     }
 
     public function testNotFoundPageLeavesTheFlashForTheNextPage(): void
@@ -58,23 +56,6 @@ class ErrorPageTest extends WebTestCase
 
         $client->request('GET', '/profil');
         $this->assertSelectorTextSame('.flash-success', 'Profil modifié.');
-    }
-
-    public function testNotFoundPageShowsTheImpersonation(): void
-    {
-        $client = $this->createClientWithErrorPages();
-        $this->clearLoginAttempts();
-        $member = $this->createMember('lea@example.com');
-        $this->createMember('admin@example.com', Role::Admin);
-        $this->logIn($client, 'admin@example.com');
-        $this->impersonate($client, $member);
-
-        $client->request('GET', '/cette-page-n-existe-pas');
-
-        $this->assertResponseStatusCodeSame(404);
-        $this->assertSelectorTextContains('.impersonation', 'Vous voyez le site en tant que Lea.');
-        $client->submitForm('Revenir à mon compte');
-        $this->assertResponseRedirects('/admin/membres/'.$member->getId());
     }
 
     #[DataProvider('refusedRequests')]

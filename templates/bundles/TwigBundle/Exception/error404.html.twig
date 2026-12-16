@@ -2,8 +2,8 @@
 
 {% block title %}Page introuvable - Espace membre{% endblock %}
 
-{# Sans route trouvée, Symfony s'arrête avant de reconnaître le visiteur. App\Security\ImpersonationOnNotFound relit la session
-   pour le bandeau d'emprunt, mais pas le cookie « se souvenir de moi » : certains membres y sembleraient déconnectés. #}
+{# Sans route trouvée, Symfony s'arrête avant d'avoir lu la session : tout le monde y semblerait déconnecté.
+   Pour la même raison, le bandeau d'emprunt d'identité n'y apparaît pas. #}
 {% block account_nav %}{% endblock %}
 
 {# Lire un message l'efface : une image manquante ferait disparaître celui de la page suivante. #}

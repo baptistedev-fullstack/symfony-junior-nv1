@@ -37,13 +37,17 @@ class MemberAdminTest extends WebTestCase
         $this->assertSelectorTextContains('main', '25 membres');
         $first = $crawler->filter('tbody tr a')->extract(['href']);
         $this->assertCount(20, $first);
+        $this->assertSame(['Page 1 sur 2', 'Page suivante'], $this->pagination());
 
-        $crawler = $this->client->clickLink('2');
+        $crawler = $this->client->clickLink('Page suivante');
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextSame('.pagination [aria-current="page"]', '2');
+        $this->assertSame(['Page précédente', 'Page 2 sur 2'], $this->pagination());
         $second = $crawler->filter('tbody tr a')->extract(['href']);
         $this->assertCount(5, $second);
         $this->assertCount(25, array_unique([...$first, ...$second]));
+
+        $this->client->clickLink('Page précédente');
+        $this->assertSame('/admin/membres', $this->client->getRequest()->getRequestUri());
     }
 
     public function testListShowsTheRoleAndTheStatusAndLeadsToTheMember(): void
@@ -235,6 +239,7 @@ class MemberAdminTest extends WebTestCase
         $this->client->clickLink('Changer le rôle');
         $this->assertSelectorTextSame('h1', 'Changer le rôle de Lea');
         $this->assertSelectorExists('select option[selected][value="ROLE_USER"]');
+        $this->assertSelectorTextContains('main', 'Le nouveau rôle s\'applique dès la prochaine page ouverte. Une session en cours sera fermée.');
         $this->client->submitForm('Changer le rôle', ['role[role]' => 'ROLE_ADMIN']);
 
         $this->assertResponseRedirects('/admin/membres/'.$lea->getId(), 303);
@@ -394,6 +399,14 @@ class MemberAdminTest extends WebTestCase
         $this->logIn($demoted, 'admin2@example.com');
         $demoted->request('GET', '/admin/membres');
         $this->assertSame(403, $demoted->getResponse()->getStatusCode());
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function pagination(): array
+    {
+        return $this->client->getCrawler()->filter('.pagination > *')->each(static fn ($element) => $element->text());
     }
 
     private function assertIsSentToLogin(KernelBrowser $browser): void
