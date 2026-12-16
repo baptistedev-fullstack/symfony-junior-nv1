@@ -42,6 +42,19 @@ class ChangeRoleCommandTest extends KernelTestCase
         yield 'responsable' => ['responsable', Role::Owner];
         yield 'administrateur' => ['administrateur', Role::Admin];
         yield 'membre' => ['membre', Role::Member];
+        yield 'majuscules et espaces' => ['  Administrateur ', Role::Admin];
+    }
+
+    public function testKeepsADisabledMemberDisabled(): void
+    {
+        $id = $this->createMember('lea@example.com', Role::Member, enabled: false)->getId();
+
+        $exitCode = $this->tester->execute(['email' => 'lea@example.com', 'role' => 'administrateur']);
+
+        $member = $this->reload($id);
+        $this->assertSame(0, $exitCode);
+        $this->assertSame(Role::Admin, $member->getRole());
+        $this->assertFalse($member->isEnabled());
     }
 
     /**
@@ -65,6 +78,9 @@ class ChangeRoleCommandTest extends KernelTestCase
     public static function invalidArguments(): iterable
     {
         yield 'email inconnu' => [['email' => 'personne@example.com', 'role' => 'membre'], 'Aucun membre n\'a l\'adresse personne@example.com.'];
+        yield 'rôle avec balise' => [['email' => 'lea@example.com', 'role' => '<error>'], 'Rôle inconnu : « <error> ».'];
+        yield 'email avec balise' => [['email' => '<error>@example.com', 'role' => 'membre'], 'Aucun membre n\'a l\'adresse <error>@example.com.'];
+        yield 'email illisible' => [['email' => "a\xE9", 'role' => 'membre'], 'Aucun membre n\'a l\'adresse a'];
         yield 'rôle inconnu' => [['email' => 'lea@example.com', 'role' => 'chef'], 'Rôle inconnu : « chef ». Choisissez membre, administrateur ou responsable.'];
     }
 

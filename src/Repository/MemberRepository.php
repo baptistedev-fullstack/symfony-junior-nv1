@@ -27,12 +27,14 @@ class MemberRepository extends ServiceEntityRepository implements UserLoaderInte
      */
     public function loadUserByIdentifier(string $identifier): ?Member
     {
-        // PostgreSQL refuse l'UTF-8 invalide et l'octet nul : on répond « inconnu » sans l'interroger.
-        if (!mb_check_encoding($identifier, 'UTF-8') || str_contains($identifier, "\0")) {
+        try {
+            $email = Member::normalizeEmail($identifier);
+        } catch (\InvalidArgumentException) {
+            // Adresse illisible ou vide : personne ne la porte, et PostgreSQL refuserait de la comparer.
             return null;
         }
 
-        return $this->findOneBy(['email' => Member::normalizeEmail($identifier)]);
+        return $this->findOneBy(['email' => $email]);
     }
 
     /**

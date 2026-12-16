@@ -4,6 +4,7 @@ namespace App\Tests\Entity;
 
 use App\Entity\Member;
 use App\Security\Role;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\DatePoint;
 
@@ -19,12 +20,47 @@ class MemberTest extends TestCase
         $this->assertSame('bob@example.com', $member->getEmail());
     }
 
-    public function testEmptyEmailGivesNoIdentifier(): void
+    public function testSurroundingNonBreakingSpacesAreRemoved(): void
     {
-        $member = new Member("  \t", 'A', new DatePoint('2026-01-10 10:00 UTC'));
+        $member = new Member("\u{00A0}Lea@Example.com\u{00A0}", 'Léa', new DatePoint('2026-01-10 10:00 UTC'));
 
-        $this->expectException(\LogicException::class);
-        $member->getUserIdentifier();
+        $this->assertSame('lea@example.com', $member->getEmail());
+    }
+
+    #[DataProvider('unreadableEmails')]
+    public function testUnreadableEmailIsRefused(string $email): void
+    {
+        $date = new DatePoint('2026-01-10 10:00 UTC');
+        $member = new Member('a@example.com', 'A', $date);
+
+        try {
+            $member->changeEmail($email);
+            $this->fail('changeEmail() aurait dû refuser cette adresse.');
+        } catch (\InvalidArgumentException) {
+        }
+        $this->assertSame('a@example.com', $member->getEmail());
+
+        $this->expectException(\InvalidArgumentException::class);
+        new Member($email, 'A', $date);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function unreadableEmails(): iterable
+    {
+        yield 'UTF-8 invalide' => ["a\xE9@example.com"];
+        yield 'octet nul au milieu' => ["a\0b@example.com"];
+        yield 'octet nul au bord' => ["a@example.com\0"];
+        yield 'vide' => [''];
+        yield 'espaces seuls' => ["  \t"];
+        yield 'espace insécable seul' => ["\u{00A0}"];
+    }
+
+    public function testDifferentInvalidBytesAreNotMergedIntoOneAddress(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Member::normalizeEmail("a\xE9@example.com");
     }
 
     public function testRolesComeFromTheEnum(): void
@@ -79,5 +115,34 @@ class MemberTest extends TestCase
 
         $this->assertStringNotContainsString('un-hash-qui-ne-doit-pas-fuiter', $serialized);
         $this->assertStringContainsString('a@example.com', $serialized);
+    }
+
+    public function testSerializedPasswordChangesWithTheHash(): void
+    {
+        $member = new Member('a@example.com', 'A', new DatePoint('2026-01-10 10:00 UTC'));
+        $member->changePassword('premier-hash');
+        $before = $member->__serialize();
+        $member->changePassword('second-hash');
+        $after = $member->__serialize();
+
+        $key = "\0".Member::class."\0password";
+        // Symfony ferme la session quand cette valeur change : elle doit suivre le hash, sans le contenir.
+        $this->assertSame(hash('crc32c', 'premier-hash'), $before[$key]);
+        $this->assertSame(hash('crc32c', 'second-hash'), $after[$key]);
+        $this->assertNotSame($before[$key], $after[$key]);
+    }
+
+    public function testSerializedMemberChangesWithEmailAndRole(): void
+    {
+        $member = new Member('a@example.com', 'A', new DatePoint('2026-01-10 10:00 UTC'));
+        $before = serialize($member);
+
+        $member->changeEmail('b@example.com');
+        $afterEmail = serialize($member);
+        $member->changeRole(Role::Admin);
+        $afterRole = serialize($member);
+
+        $this->assertNotSame($before, $afterEmail);
+        $this->assertNotSame($afterEmail, $afterRole);
     }
 }

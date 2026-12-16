@@ -39,6 +39,7 @@ class MemberRepositoryTest extends KernelTestCase
         yield 'tel quel' => ['lea@example.com'];
         yield 'majuscules' => ['LEA@example.com'];
         yield 'espaces' => [' lea@example.com '];
+        yield 'espaces insécables' => ["\u{00A0}lea@example.com\u{00A0}"];
     }
 
     #[DataProvider('unreadableIdentifiers')]
@@ -67,6 +68,16 @@ class MemberRepositoryTest extends KernelTestCase
         $this->createMember('lea@example.com');
     }
 
+    public function testUpgradePasswordSavesTheNewHash(): void
+    {
+        $id = $this->createMember()->getId();
+
+        $this->repository->upgradePassword($this->repository->find($id), 'nouveau-hash');
+
+        static::getContainer()->get(EntityManagerInterface::class)->clear();
+        $this->assertSame('nouveau-hash', $this->repository->find($id)->getPassword());
+    }
+
     public function testFindPageSortsByNameThenId(): void
     {
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
@@ -87,6 +98,25 @@ class MemberRepositoryTest extends KernelTestCase
         $this->assertSame('doublon@example.com', $first[3]->getEmail());
         $this->assertSame('Membre 25', $second[5]->getName());
         $this->assertSame([], $this->repository->findPage(3));
+    }
+
+    public function testIdBreaksTiesWhateverThePhysicalOrderOfTheRows(): void
+    {
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $date = new DatePoint('2026-01-10 10:00 UTC');
+        $older = new Member('premier@example.com', 'Même nom', $date);
+        $newer = new Member('second@example.com', 'Même nom', $date);
+        $entityManager->persist($older);
+        $entityManager->persist($newer);
+        $entityManager->flush();
+        // PostgreSQL réécrit une ligne modifiée à la fin de la table : sans tri sur l'id, « second » passerait devant.
+        $older->changeEmail('premier-modifie@example.com');
+        $entityManager->flush();
+        $entityManager->clear();
+
+        $emails = array_map(static fn (Member $member) => $member->getEmail(), $this->repository->findPage(1));
+
+        $this->assertSame(['premier-modifie@example.com', 'second@example.com'], $emails);
     }
 
     public function testPageBelowOneIsTheFirstPage(): void

@@ -35,16 +35,17 @@ class ChangeRoleCommand
         #[Argument('Adresse email du membre')] string $email,
         #[Argument('Nouveau rôle : membre, administrateur ou responsable')] string $role,
     ): int {
-        $newRole = self::ROLES[$role] ?? null;
+        // SymfonyStyle::error() protège déjà les balises « <...> » saisies par la personne.
+        $newRole = self::ROLES[mb_strtolower(mb_trim($role))] ?? null;
         if (null === $newRole) {
-            $io->error(sprintf('Rôle inconnu : « %s ». Choisissez membre, administrateur ou responsable.', $role));
+            $io->error(sprintf('Rôle inconnu : « %s ». Choisissez membre, administrateur ou responsable.', mb_scrub($role)));
 
             return Command::FAILURE;
         }
 
         $member = $this->members->loadUserByIdentifier($email);
         if (!$member instanceof Member) {
-            $io->error(sprintf('Aucun membre n\'a l\'adresse %s.', Member::normalizeEmail($email)));
+            $io->error(sprintf('Aucun membre n\'a l\'adresse %s.', mb_scrub(mb_trim($email))));
 
             return Command::FAILURE;
         }

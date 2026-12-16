@@ -46,10 +46,25 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
 
     /**
      * Même règle à l'inscription, à la connexion et en ligne de commande : une adresse n'a qu'une seule écriture.
+     *
+     * @return non-empty-string
+     *
+     * @throws \InvalidArgumentException si l'adresse est illisible ou vide
      */
     public static function normalizeEmail(string $email): string
     {
-        return mb_strtolower(trim($email));
+        // mb_strtolower() remplacerait un octet invalide par « ? » : deux saisies différentes deviendraient la même adresse.
+        // L'octet nul est refusé avant le nettoyage, qui l'aurait retiré au bord.
+        if (!mb_check_encoding($email, 'UTF-8') || str_contains($email, "\0")) {
+            throw new \InvalidArgumentException('L\'adresse email contient des caractères illisibles.');
+        }
+
+        $normalized = mb_strtolower(mb_trim($email));
+        if ('' === $normalized) {
+            throw new \InvalidArgumentException('L\'adresse email est vide.');
+        }
+
+        return $normalized;
     }
 
     public function getId(): ?int
@@ -82,8 +97,8 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getUserIdentifier(): string
     {
-        // Symfony exige un identifiant non vide : mieux vaut échouer qu'ouvrir une session sans identité.
-        return '' !== $this->email ? $this->email : throw new \LogicException('Un membre doit avoir une adresse email.');
+        // Déjà normalisée à l'écriture : la repasser ici garantit à PHPStan l'identifiant non vide qu'exige Symfony.
+        return self::normalizeEmail($this->email);
     }
 
     public function getRole(): Role
