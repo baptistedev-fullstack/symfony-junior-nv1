@@ -18,7 +18,10 @@ class PageProtectionTest extends WebTestCase
     private const PUBLIC_ROUTES = ['app_home', 'app_register', 'app_login', 'app_logout'];
 
     /** Outils de développement de Symfony, absents en production. */
-    private const TOOL_ROUTES = '/^_(profiler|wdt|preview_error)/';
+    private const TOOL_ROUTES = '/^_(profiler|wdt|preview_error)(_|$)/';
+
+    /** Une route sans méthode déclarée répond à toutes. */
+    private const ALL_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
     public function testEveryOtherPageSendsAVisitorToLogin(): void
     {
@@ -30,8 +33,13 @@ class PageProtectionTest extends WebTestCase
 
         foreach ($protected as $name => $route) {
             $parameters = array_fill_keys($route->compile()->getPathVariables(), $id);
-            $url = static::getContainer()->get(RouterInterface::class)->generate($name, $parameters);
-            foreach ($route->getMethods() ?: ['GET', 'POST'] as $method) {
+            foreach ($route->getMethods() ?: self::ALL_METHODS as $method) {
+                $router = static::getContainer()->get(RouterInterface::class);
+                $url = $router->generate($name, $parameters);
+                // Si une autre route répondait à cette adresse, on testerait sa protection à elle.
+                $router->getContext()->setMethod($method);
+                $this->assertSame($name, $router->match($url)['_route'], sprintf('%s %s ne mène pas à la route %s : sa protection ne serait pas testée.', $method, $url, $name));
+
                 $client->request($method, $url);
 
                 $response = $client->getResponse();
