@@ -32,7 +32,8 @@ security:
                 check_path: app_login
                 default_target_path: app_profile
                 enable_csrf: true
-            # Cinq essais par adresse email et adresse IP ; le suivant est refusé, même avec le bon mot de passe.
+            # Cinq échecs par adresse email et adresse IP ; l'essai suivant est refusé, même avec le bon mot de passe.
+            # Symfony ajoute une limite par adresse IP, toutes adresses email confondues : 5 × 5, soit 25 échecs.
             login_throttling:
                 max_attempts: 5
                 interval: '15 minutes'

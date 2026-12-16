@@ -4,7 +4,9 @@ namespace App\Tests\Entity;
 
 use App\Entity\Member;
 use App\Security\Role;
+use App\Tests\InvisibleSpaces;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\DatePoint;
 
@@ -20,11 +22,17 @@ class MemberTest extends TestCase
         $this->assertSame('bob@example.com', $member->getEmail());
     }
 
-    public function testSurroundingNonBreakingSpacesAreRemoved(): void
+    #[DataProviderExternal(InvisibleSpaces::class, 'all')]
+    public function testInvisibleSpaceAtTheEdgesIsNeverStored(string $space): void
     {
-        $member = new Member("\u{00A0}Lea@Example.com\u{00A0}", 'Léa', new DatePoint('2026-01-10 10:00 UTC'));
-
-        $this->assertSame('lea@example.com', $member->getEmail());
+        foreach ([$space.'lea@example.com', 'lea@example.com'.$space, ' '.$space.' lea@example.com'] as $email) {
+            try {
+                $member = new Member($email, 'Léa', new DatePoint('2026-01-10 10:00 UTC'));
+                $this->fail('Adresse acceptée : '.json_encode($member->getEmail()));
+            } catch (\InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
     }
 
     #[DataProvider('unreadableEmails')]

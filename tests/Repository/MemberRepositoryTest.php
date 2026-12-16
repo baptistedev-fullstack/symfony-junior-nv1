@@ -4,10 +4,12 @@ namespace App\Tests\Repository;
 
 use App\Entity\Member;
 use App\Repository\MemberRepository;
+use App\Tests\InvisibleSpaces;
 use App\Tests\MemberTrait;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\DatePoint;
 
@@ -39,7 +41,16 @@ class MemberRepositoryTest extends KernelTestCase
         yield 'tel quel' => ['lea@example.com'];
         yield 'majuscules' => ['LEA@example.com'];
         yield 'espaces' => [' lea@example.com '];
-        yield 'espaces insécables' => ["\u{00A0}lea@example.com\u{00A0}"];
+        yield 'tabulation et retour à la ligne' => ["\tlea@example.com\r\n"];
+    }
+
+    #[DataProviderExternal(InvisibleSpaces::class, 'all')]
+    public function testInvisibleSpaceMakesAnUnknownIdentifier(string $space): void
+    {
+        $this->createMember('lea@example.com');
+
+        $this->assertNull($this->repository->loadUserByIdentifier($space.'lea@example.com'));
+        $this->assertNull($this->repository->loadUserByIdentifier('lea@example.com'.$space));
     }
 
     #[DataProvider('unreadableIdentifiers')]

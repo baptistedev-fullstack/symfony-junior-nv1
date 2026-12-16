@@ -4,11 +4,13 @@ namespace App\Tests\Controller;
 
 use App\Entity\Member;
 use App\Security\Role;
+use App\Tests\InvisibleSpaces;
 use App\Tests\MemberTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -82,8 +84,8 @@ class RegistrationTest extends WebTestCase
         yield 'email mal formé' => [['email' => 'pas-un-email'], 'Cette adresse email n\'est pas valide.'];
         yield 'email trop long' => [['email' => str_repeat('a', 170).'@example.com'], 'Cette adresse email n\'est pas valide.'];
         yield 'email trop long et mal formé' => [['email' => str_repeat('a', 190)], 'Cette adresse email n\'est pas valide.'];
-        yield 'email illisible' => [['email' => "a\xE9@example.com"], 'Ce champ contient des caractères non autorisés.'];
-        yield 'email avec octet nul' => [['email' => "a\0b@example.com"], 'Ce champ contient des caractères non autorisés.'];
+        yield 'email illisible' => [['email' => "a\xE9@example.com"], 'Cette adresse email n\'est pas valide.'];
+        yield 'email avec octet nul' => [['email' => "a\0b@example.com"], 'Cette adresse email n\'est pas valide.'];
         yield 'mot de passe vide' => [['password][first' => '', 'password][second' => ''], 'Choisissez un mot de passe.'];
         yield 'mot de passe trop court' => [self::passwords('Court-2026!'), 'Le mot de passe doit contenir au moins 12 caractères.'];
         // 11 caractères accentués font plus de 12 octets : ce sont bien les caractères qui comptent.
@@ -94,6 +96,26 @@ class RegistrationTest extends WebTestCase
         yield 'mot de passe illisible' => [self::passwords("une phrase de pass\xE9 2026"), 'Ce champ contient des caractères non autorisés.'];
         yield 'mots de passe différents' => [['password][second' => self::PASSWORD.' '], 'Les deux mots de passe ne sont pas identiques.'];
         yield 'jeton CSRF' => [['_token' => 'faux'], 'Le formulaire a expiré, réessayez.'];
+    }
+
+    #[DataProviderExternal(InvisibleSpaces::class, 'all')]
+    public function testInvisibleSpaceAroundTheEmailIsRefused(string $space): void
+    {
+        foreach ([$space.'lea@example.com', 'lea@example.com'.$space] as $email) {
+            $crawler = $this->register(['email' => $email]);
+
+            $this->assertResponseStatusCodeSame(422);
+            $this->assertSame(['Erreur : Cette adresse email n\'est pas valide.'], $this->errors($crawler));
+        }
+        $this->assertCount(0, $this->members());
+    }
+
+    public function testJoinedEmojiIsAcceptedInTheName(): void
+    {
+        $this->register(['name' => 'Léa 👩‍💻']);
+
+        $this->assertResponseRedirects('/profil', 303);
+        $this->assertSame('Léa 👩‍💻', $this->members()[0]->getName());
     }
 
     public function testEmailAlreadyTakenWhateverTheCase(): void

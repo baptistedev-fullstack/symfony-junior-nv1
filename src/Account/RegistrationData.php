@@ -38,7 +38,7 @@ class RegistrationData
                 // Même écriture qu'en base, sinon la recherche d'un compte existant ne trouverait rien.
                 $this->email = null === $value ? null : Member::normalizeEmail($value);
             } catch (\InvalidArgumentException) {
-                // Adresse vide ou illisible : gardée telle quelle, les contraintes ci-dessus la refusent avec un message.
+                // Adresse refusée par Member : gardée telle quelle, les contraintes ci-dessus la refusent avec un message.
                 $this->email = $value;
             }
         }

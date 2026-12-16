@@ -49,7 +49,7 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
      *
      * @return non-empty-string
      *
-     * @throws \InvalidArgumentException si l'adresse est illisible ou vide
+     * @throws \InvalidArgumentException si l'adresse est illisible, vide ou entourée d'espaces invisibles
      */
     public static function normalizeEmail(string $email): string
     {
@@ -59,12 +59,17 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
             throw new \InvalidArgumentException('L\'adresse email contient des caractères illisibles.');
         }
 
-        $normalized = mb_strtolower(mb_trim($email));
-        if ('' === $normalized) {
+        // trim(), comme le formulaire de connexion, et non mb_trim() : la limite de tentatives compte à part une adresse
+        // entourée d'un espace invisible. Si elle ouvrait le même compte, elle donnerait de nouveaux essais.
+        $trimmed = trim($email);
+        if ('' === $trimmed) {
             throw new \InvalidArgumentException('L\'adresse email est vide.');
         }
+        if (mb_trim($trimmed) !== $trimmed) {
+            throw new \InvalidArgumentException('L\'adresse email est entourée d\'espaces invisibles.');
+        }
 
-        return $normalized;
+        return mb_strtolower($trimmed);
     }
 
     public function getId(): ?int

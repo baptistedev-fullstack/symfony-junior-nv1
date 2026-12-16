@@ -28,7 +28,9 @@ class RegistrationType extends AbstractType
             ->add('email', EmailType::class, [
                 'label' => 'Adresse email',
                 'attr' => ['maxlength' => 180, 'autocomplete' => 'username'],
-                'invalid_message' => PlainTextTransformer::MESSAGE,
+                // Le formulaire retirerait aussi les espaces invisibles : Member::normalizeEmail() décide seul.
+                'trim' => false,
+                'invalid_message' => 'Cette adresse email n\'est pas valide.',
             ])
             ->add('password', RepeatedType::class, [
                 'type' => PasswordType::class,

@@ -2,10 +2,15 @@
 
 namespace App\Tests\Controller;
 
+use App\Repository\MemberRepository;
+use App\Tests\InvisibleSpaces;
 use App\Tests\MemberTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\SecurityRequestAttributes;
 
 class LoginTest extends WebTestCase
 {
@@ -104,6 +109,48 @@ class LoginTest extends WebTestCase
         $this->assertResponseRedirects('/profil');
     }
 
+    #[DataProviderExternal(InvisibleSpaces::class, 'all')]
+    public function testInvisibleSpaceDoesNotOpenTheAccount(string $space): void
+    {
+        $this->createMember('lea@example.com');
+
+        $this->logIn($this->client, $space.'lea@example.com');
+
+        $this->assertLoginIsRefused('Identifiants invalides.');
+    }
+
+    /**
+     * Sinon, il suffirait de changer l'écriture de l'adresse pour avoir de nouveaux essais.
+     */
+    public function testIdentifiersOfTheSameMemberShareTheSameCounter(): void
+    {
+        $member = $this->createMember('karl.weiss@example.com');
+        $repository = static::getContainer()->get(MemberRepository::class);
+        $limiter = static::getContainer()->get('security.login_throttling.main.limiter');
+
+        // U+212A est le signe kelvin, dont la minuscule est un « k » ordinaire.
+        $identifiers = ['KARL.Weiss@Example.COM', "\u{212A}arl.weiss@example.com"];
+        $spaces = [' ', "\t", "\n", "\r", "\v", ...array_column([...InvisibleSpaces::all()], 0)];
+        foreach ($spaces as $space) {
+            array_push($identifiers, $space.'karl.weiss@example.com', 'karl.weiss@example.com'.$space);
+        }
+
+        $shared = 0;
+        foreach ($identifiers as $identifier) {
+            if ($member !== $repository->loadUserByIdentifier($identifier)) {
+                continue;
+            }
+            ++$shared;
+            $this->clearLoginAttempts();
+            for ($attempt = 1; $attempt <= 5; ++$attempt) {
+                $limiter->consume($this->loginRequest($identifier));
+            }
+            $this->assertSame(0, $limiter->peek($this->loginRequest('karl.weiss@example.com'))->getRemainingTokens(), json_encode($identifier));
+        }
+        // Les deux casses, et les cinq espaces ordinaires de chaque côté.
+        $this->assertSame(12, $shared);
+    }
+
     public function testDisabledMemberCannotLogIn(): void
     {
         $this->createMember('lea@example.com', enabled: false);
@@ -199,6 +246,14 @@ class LoginTest extends WebTestCase
         $this->assertResponseRedirects('/');
         $this->client->request('GET', '/profil');
         $this->assertResponseRedirects('/connexion');
+    }
+
+    private function loginRequest(string $identifier): Request
+    {
+        $request = Request::create('/connexion', 'POST');
+        $request->attributes->set(SecurityRequestAttributes::LAST_USERNAME, $identifier);
+
+        return $request;
     }
 
     private function assertLoginIsRefused(string $message): void

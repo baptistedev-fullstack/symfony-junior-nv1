@@ -23,14 +23,14 @@ class MemberRepository extends ServiceEntityRepository implements UserLoaderInte
     }
 
     /**
-     * Charge sans tenir compte des majuscules ni des espaces au bord, comme l'entité enregistre l'adresse.
+     * Charge sans tenir compte des majuscules ni des espaces ordinaires au bord, comme l'entité enregistre l'adresse.
      */
     public function loadUserByIdentifier(string $identifier): ?Member
     {
         try {
             $email = Member::normalizeEmail($identifier);
         } catch (\InvalidArgumentException) {
-            // Adresse illisible ou vide : personne ne la porte, et PostgreSQL refuserait de la comparer.
+            // Adresse que Member refuse d'enregistrer : personne ne la porte, et PostgreSQL ne saurait pas toujours la comparer.
             return null;
         }
 

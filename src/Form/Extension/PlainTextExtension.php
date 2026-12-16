@@ -10,7 +10,8 @@ use Symfony\Component\Form\FormBuilderInterface;
 
 /**
  * Tous les champs texte (TextType et ses types enfants, comme EmailType) refusent les saisies altérées,
- * sauf les mots de passe : jamais affichés ni enregistrés en clair, ils acceptent tous les caractères.
+ * sauf les mots de passe : jamais affichés ni enregistrés en clair, ils gardent tous leurs caractères.
+ * Seul l'UTF-8 invalide y est refusé, par les contraintes de RegistrationData.
  *
  * TextareaType hérite aussi de TextType : une zone de texte refuserait ici les retours à la ligne.
  */
