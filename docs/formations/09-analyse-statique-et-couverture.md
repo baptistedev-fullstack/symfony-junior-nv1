@@ -38,7 +38,7 @@ parameters:
         - src
 ```
 
-Le **niveau** va de 0 à 10. Chacun ajoute des vérifications au précédent : au niveau 0, les classes et méthodes inconnues ; au niveau 8, l'appel d'une méthode sur une valeur qui peut être `null`. Ce projet demande 8, un bon équilibre pour apprendre. Dans un vieux projet, on commence bas et on monte peu à peu.
+Le **niveau** va de 0 à 10. Chacun ajoute des vérifications au précédent : au niveau 0, les classes et méthodes inconnues ; au niveau 8, l'appel d'une méthode sur une valeur qui peut être `null`. Les niveaux 9 et 10 surveillent surtout les valeurs dont PHP ne connaît pas le type, notées `mixed`. Le code de ce projet les passe aussi, mais la CI demande 8 : c'est déjà exigeant, et les messages des deux derniers sont plus durs à comprendre quand on débute. Dans un vieux projet, on commence bas et on monte peu à peu.
 
 Voici un exemple. Dans [Role.php](../../src/Security/Role.php), `label()` doit rendre un texte. Remplacez `'Responsable'` par `3` :
 
@@ -48,7 +48,7 @@ Method App\Security\Role::label() should return string but returns int|string.
 
 PHP, lui, ne dirait rien : il convertirait `3` en texte, et la page afficherait « 3 » à la place de « Responsable ».
 
-Deux extensions lui apprennent ce que PHP seul ne dit pas. `phpstan-symfony` lit le conteneur compilé, rangé dans le cache de développement. Lancez donc `php bin/console cache:warmup` juste avant PHPStan. Sinon, il doit refaire ce cache lui-même et peut s'arrêter avec « PHPStan process crashed because it reached configured PHP memory limit » : la même commande règle le problème. `phpstan-doctrine` connaît les entités, et sait que `findOneBy()` rend un `Member` ou `null`.
+Deux extensions lui apprennent ce que PHP seul ne dit pas. `phpstan-symfony` lit le conteneur compilé, rangé dans le cache de développement. Lancez donc `php bin/console cache:warmup` juste avant PHPStan. Sinon, il doit refaire ce cache lui-même. Selon votre machine, il peut alors manquer de mémoire et s'arrêter avec « PHPStan process crashed because it reached configured PHP memory limit ». Si cela arrive, lancez `cache:warmup`, puis recommencez. `phpstan-doctrine` connaît les entités, et sait que `findOneBy()` rend un `Member` ou `null`.
 
 Les commentaires `@return` et `@param` précisent un type que PHP ne sait pas écrire, comme `list<Member>`, une liste de membres. PHPStan les vérifie ; PHP les ignore.
 
@@ -60,7 +60,7 @@ Les commentaires `@return` et `@param` précisent un type que PHP ne sait pas é
     ])
 ```
 
-`@Symfony` est le style officiel de Symfony : des centaines de petites règles déjà choisies. `check` montre les écarts sans rien changer, `fix` les corrige.
+`@Symfony` est le style officiel de Symfony : environ cent cinquante petites règles déjà choisies. `check` montre les écarts sans rien changer, `fix` les corrige.
 
 ```bash
 vendor/bin/php-cs-fixer check --diff
@@ -112,7 +112,7 @@ Le seuil est à 90 %, pas à 100. Viser 100 % pousse à écrire des tests inutil
 
 1. Faites l'essai du `3` dans `Role.php`, puis lancez `php bin/console cache:warmup` et `vendor/bin/phpstan analyse`. Remettez `'Responsable'`.
 2. Décalez une ligne de code de deux espaces, puis lancez `vendor/bin/php-cs-fixer check --diff` et `vendor/bin/php-cs-fixer fix`. `git diff` ne montre plus rien.
-3. Demandez à PHPStan son niveau le plus strict : `vendor/bin/phpstan analyse --level=10`.
+3. Demandez à PHPStan son niveau le plus strict : `vendor/bin/phpstan analyse --level=10`. La réponse est `[OK] No errors`.
 4. Lancez le script de couverture avec un seuil de 100 : il échoue, et le dit.
 
 ## Commandes officielles utilisées

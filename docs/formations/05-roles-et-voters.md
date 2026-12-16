@@ -47,7 +47,7 @@ Un responsable est donc aussi administrateur et membre. Une conséquence : ne co
 | Endroit | Ce qu'il protège | Dans ce projet |
 |---|---|---|
 | `access_control`, dans `security.yaml` | Toutes les adresses qui commencent pareil | `^/admin` demande `ROLE_ADMIN` |
-| `#[IsGranted]` | Une page, ou toutes celles d'un contrôleur | Chaque page a le sien |
+| `#[IsGranted]` | Une page, ou toutes celles d'un contrôleur | Chaque page réservée en a un, sur elle ou sur son contrôleur |
 | `is_granted()`, dans Twig | Rien : il cache un lien ou un bouton | Les boutons de la fiche |
 
 La dernière ligne mérite d'être répétée : **cacher un bouton ne protège rien**. La requête peut être envoyée sans le bouton, avec `curl` par exemple. Le contrôleur doit toujours reposer la question.

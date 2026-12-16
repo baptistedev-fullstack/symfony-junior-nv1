@@ -19,7 +19,7 @@ SQLite a un grand avantage : rien à démarrer. Mais un test qui passe sur SQLit
 
 Avec des tests sur SQLite, l'erreur ne se verrait qu'au moment de créer la table du site. Ici, la table s'appelle `member`, et le problème ne se pose pas. D'autres différences sont plus discrètes : SQLite accepte un texte plus long que sa colonne, PostgreSQL le refuse.
 
-Le prix à payer : il faut une base en marche pour lancer les tests, et la remettre à zéro entre chacun.
+Le prix à payer : il faut une base en marche pour lancer les tests, et la remettre à zéro entre deux tests.
 
 ## Où le voir dans ce projet
 
@@ -93,7 +93,7 @@ De plus, ses compteurs sont dans un cache sur disque, et non dans PostgreSQL : l
 
 ### Le garde-fou
 
-[DatabaseConfigTest](../../tests/Config/DatabaseConfigTest.php) vérifie que les tests parlent bien à PostgreSQL, dans une base dont le nom finit par `_test`. Si quelqu'un changeait la configuration par erreur, ce test le dirait.
+[DatabaseConfigTest](../../tests/Config/DatabaseConfigTest.php) vérifie que les tests parlent bien à PostgreSQL, dans la base `app_test`. Si quelqu'un changeait la configuration par erreur, ce test le dirait.
 
 ## À essayer
 
@@ -111,6 +111,8 @@ De plus, ses compteurs sont dans un cache sur disque, et non dans PostgreSQL : l
    ```bash
    docker compose exec database psql -U app -d app_test -c 'CREATE TABLE user (id INT)'
    ```
+
+   PostgreSQL la refuse, avec l'erreur montrée au début de cette fiche.
 
 3. Retirez la ligne `<bootstrap class="DAMA…` de `phpunit.dist.xml`, et lancez deux fois `docker compose exec app php bin/phpunit tests/Repository`. Les tests échouent avec `duplicate key value violates unique constraint "uniq_identifier_email"` : les membres des tests précédents sont restés.
 

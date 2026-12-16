@@ -63,6 +63,8 @@ Symfony tient alors deux compteurs d'échecs :
 
 L'**adresse IP** est le numéro d'une machine sur le réseau. Au sixième essai, même avec le bon mot de passe, la page répond « Trop de tentatives de connexion échouées, veuillez réessayer dans 15 minutes. » Répondre autre chose au bon mot de passe dirait à l'attaquant qu'il l'a trouvé.
 
+Une connexion réussie remet le premier compteur à zéro, mais pas le second. Sinon, un attaquant qui possède un compte n'aurait qu'à s'y connecter de temps en temps pour retrouver ses 25 essais.
+
 Pourquoi ne pas compter par adresse email seule ? Parce que n'importe qui pourrait alors bloquer le compte de Camille, en se trompant cinq fois exprès. Ici, il ne bloque que sa propre adresse IP.
 
 ### Ce que la limite ne bloque pas
@@ -124,7 +126,7 @@ Il existe un cas où Symfony garde le numéro. Le projet le traite lui-même, vo
     #[Route('/deconnexion', name: 'app_logout', methods: ['POST'])]
 ```
 
-Une page `GET` s'ouvre avec un simple lien, ou avec une image dont l'adresse est `/deconnexion`, posée sur n'importe quel site. En `POST` avec un jeton, seul notre bouton marche. Le modèle l'affiche avec `logout_button('Se déconnecter')`. Être déconnecté par surprise n'est pas grave, mais c'est la même règle partout : **une requête qui change quelque chose n'est pas un `GET`**.
+Une page `GET` s'ouvre avec un simple lien, ou avec une image dont l'adresse est `/deconnexion`, posée sur n'importe quel site. En `POST` avec un jeton, seul notre bouton marche. Le template l'affiche avec `logout_button('Se déconnecter')`. Être déconnecté par surprise n'est pas grave, mais c'est la même règle partout : **une requête qui change quelque chose n'est pas un `GET`**.
 
 ## À essayer
 

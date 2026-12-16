@@ -71,7 +71,7 @@ symfony server:stop
 docker compose down
 ```
 
-Écrivez toujours `symfony console` et `symfony php`, jamais `php bin/console` ni `php bin/phpunit` seuls. La Symfony CLI trouve le port que Docker a choisi pour la base. Sans elle, l'adresse vient de [.env](.env), dont le port est [volontairement inutilisé](docs/docker.md#le-port-65432-de-env) : la commande échoue. Ne la « réparez » pas en écrivant `5432` : sur votre machine, ce port appartient souvent à la base d'un autre projet, et `doctrine:fixtures:load` la viderait.
+Écrivez toujours `symfony console` et `symfony php`, jamais `php bin/console` ni `php bin/phpunit` seuls, dès qu'une commande utilise la base. La Symfony CLI trouve le port que Docker a choisi pour la base. Sans elle, l'adresse vient de [.env](.env), dont le port est [volontairement inutilisé](docs/docker.md#le-port-65432-de-env) : la commande échoue. Ne la « réparez » pas en écrivant `5432` : sur votre machine, ce port appartient souvent à la base d'un autre projet, et `doctrine:fixtures:load` la viderait.
 
 ## Les comptes de démonstration
 
@@ -125,7 +125,7 @@ vendor/bin/phpstan analyse
 vendor/bin/php-cs-fixer check
 ```
 
-Dans l'ordre : lancer les tests, mettre à jour le cache que PHPStan lit, chercher des erreurs dans le code sans l'exécuter, vérifier la mise en forme. `vendor/bin/php-cs-fixer fix` corrige cette dernière. Elles sont expliquées dans [la fiche 9](docs/formations/09-analyse-statique-et-couverture.md).
+Dans l'ordre : lancer les tests, mettre à jour le cache que PHPStan lit, chercher des erreurs dans le code sans l'exécuter, vérifier la mise en forme. `vendor/bin/php-cs-fixer fix` corrige cette dernière. `cache:warmup` s'écrit sans `symfony` : cette commande prépare des fichiers et ne se connecte pas à la base. Elles sont expliquées dans [la fiche 9](docs/formations/09-analyse-statique-et-couverture.md).
 
 La couverture demande l'extension `pcov`, présente dans l'image Docker :
 
@@ -141,6 +141,7 @@ Elles sont assumées à ce niveau :
 - **Pas de mot de passe oublié, ni de vérification de l'adresse.** Les deux demandent d'envoyer des emails, sujet de Junior-Nv3. N'importe qui peut donc s'inscrire avec l'adresse d'un autre.
 - **L'inscription révèle qu'une adresse est déjà prise**, et rien ne limite le nombre d'envois de ce formulaire. Voir [la fiche 3](docs/formations/03-connexion-et-attaques.md#ce-que-la-limite-ne-bloque-pas).
 - **La limite de tentatives dépend de l'adresse IP.** 25 échecs depuis une même adresse bloquent toutes les personnes qui la partagent. Dans Docker, tous les visiteurs ont la même.
+- **Une copie du cookie « se souvenir de moi » survit à la déconnexion.** Elle reste valable jusqu'à sa date limite, une semaine au plus, ou jusqu'à un changement de mot de passe ou d'adresse. Voir [la fiche 4](docs/formations/04-sessions-et-se-souvenir-de-moi.md#un-cookie-signé-et-non-chiffré).
 - **Aucun journal des actions d'administration** : rien ne garde la trace de qui a désactivé un compte ou emprunté une identité.
 - **Une saisie envoyée après cinq minutes est perdue** sur les pages sensibles. Voir [la fiche 6](docs/formations/06-mode-sudo.md#un-envoi-trop-tardif-est-perdu).
 - **Deux responsables peuvent se retirer leur rôle l'un à l'autre au même moment**, et il n'en reste aucun. La commande `app:member:role` répare. Voir [la fiche 5](docs/formations/05-roles-et-voters.md#deux-limites-liées-au-temps).

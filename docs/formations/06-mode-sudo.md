@@ -72,7 +72,7 @@ docker compose exec app php bin/console debug:config security
 4. Léa saisit son mot de passe. C'est une connexion ordinaire, par le même chemin que dans [la fiche 1](01-authentification-et-autorisation.md#le-chemin-dune-connexion).
 5. Symfony la ramène à `/profil/mot-de-passe`.
 
-Pourquoi une classe `PasswordConfirmation` ? Symfony indique au site qu'une confirmation est demandée, mais il garde cette indication jusqu'à la connexion suivante. Si Léa abandonnait, la page de connexion parlerait encore d'action sensible une heure plus tard. Ici, l'indication vaut pour un seul affichage, puis pour chaque mot de passe erroné.
+Pourquoi une classe `PasswordConfirmation` ? Symfony indique au site qu'une confirmation est demandée, mais il garde cette indication jusqu'à la connexion suivante. Si Léa abandonnait, la page de connexion parlerait encore d'action sensible une heure plus tard. Ici, l'indication ne sert qu'une fois. Seule exception : après un mot de passe erroné, la page reste une confirmation.
 
 Un effet visible : **recharger la page de confirmation affiche la connexion ordinaire**, avec « Vous êtes déjà connecté avec l'adresse… ». Rien n'est cassé : se connecter depuis cette page ramène quand même à la page demandée.
 
@@ -80,7 +80,11 @@ Un effet visible : **recharger la page de confirmation affiche la connexion ordi
 
 La confirmation crée une preuve récente, enregistrée dans la session. Si un pirate possède une copie du cookie de session, il profite lui aussi de cette preuve, sans connaître le mot de passe.
 
-À une connexion ordinaire, Symfony change le numéro de session, voir [la fiche 3](03-connexion-et-attaques.md#la-fixation-de-session). Mais il le garde dans un cas précis : la même personne, déjà connectée de la même façon. Ce choix évite de changer le numéro sans cesse sur les sites où chaque requête refait une connexion. Or une confirmation est exactement ce cas. Le projet change donc le numéro lui-même, dans `PasswordConfirmation` :
+À une connexion ordinaire, Symfony change le numéro de session, voir [la fiche 3](03-connexion-et-attaques.md#la-fixation-de-session). Mais il le garde dans un cas précis : la même personne, déjà connectée de la même façon. Ce choix évite de changer le numéro sans cesse sur les sites où chaque requête refait une connexion. Or une confirmation est exactement ce cas. Le projet change donc le numéro lui-même, dans la méthode `onLogin()` de `PasswordConfirmation`.
+
+Qui appelle cette méthode ? Personne dans notre code. À certains moments, Symfony annonce ce qui vient de se passer : c'est un **événement**. Après une connexion réussie, il envoie `LoginSuccessEvent`. L'attribut `#[AsEventListener]`, posé sur `onLogin()`, demande à Symfony d'appeler cette méthode à chaque fois. On dit qu'elle **écoute** l'événement. Le type de son argument, `LoginSuccessEvent $event`, indique lequel.
+
+Voici la fin de la méthode :
 
 ```php
         } elseif ($previous::class === $event->getAuthenticatedToken()::class) {

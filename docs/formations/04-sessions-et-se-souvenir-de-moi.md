@@ -114,7 +114,7 @@ Dans Docker, les sessions sont dans le conteneur : le recréer les ferme toutes,
 
 ## À essayer
 
-1. Connectez-vous avec `lina-blanc@example.com` en cochant la case. Ouvrez les outils de développement du navigateur, onglet **Application** ou **Stockage**, puis **Cookies** : vous voyez les deux cookies et leurs attributs.
+1. Connectez-vous avec `lina-blanc@example.com` en cochant la case. Ouvrez les outils de développement du navigateur, onglet **Application** ou **Stockage**, puis **Cookies** : vous voyez les deux cookies et leurs attributs. Les autres, comme `main_auth_profile_token` ou `sf_redirect`, viennent des outils de développement de Symfony : ils n'existent pas en production.
 2. Effacez `PHPSESSID` et rechargez <http://localhost:8080/profil>. Vous êtes toujours connecté : `REMEMBERME` a créé une nouvelle session. Effacez les deux, et vous arrivez sur `/connexion`.
 3. Ouvrez une fenêtre de navigation privée et connectez-vous avec `admin@example.com`. Dans la liste des membres, désactivez Lina Blanc. Dans la première fenêtre, reconnectée comme Lina, rechargez le profil : la session est fermée. Réactivez le compte.
 4. Connectez Lina dans deux navigateurs, puis changez son mot de passe dans l'un. L'autre est déconnecté. Remettez `demo-symfony-2026` ensuite.

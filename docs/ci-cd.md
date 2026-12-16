@@ -140,6 +140,8 @@ Il s'arrête au premier écart, avec la valeur attendue et la valeur reçue. Il 
 | Auditer les dépendances | `composer audit` |
 | Vérifier le site contre PostgreSQL | `bash tests/verifier-postgresql.sh http://localhost:8080` |
 
+Les commandes `lint:*` et `cache:warmup` s'écrivent ici sans `symfony` : elles ne se connectent pas à la base.
+
 ## Ce qui viendra plus tard
 
 Ce niveau vérifie le code, sans rien publier. La publication d'une image arrive au palier Junior++.

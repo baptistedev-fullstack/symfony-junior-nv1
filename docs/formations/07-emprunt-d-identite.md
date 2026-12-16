@@ -74,7 +74,7 @@ Le profil cache aussi ces deux liens. Mais le nom, lui, reste modifiable : l'adm
 
 ### Un seul emprunt à la fois
 
-Symfony permet de passer directement de Léa à Hugo : il quitte le premier emprunt, reprend les droits de l'administrateur, puis commence le second. L'administrateur aurait donc, pendant l'emprunt, plus de droits que Léa. `SingleImpersonation` écoute l'événement `SwitchUserEvent`, que Symfony envoie à chaque changement, et refuse tout sauf le retour. La réponse est 403, et l'emprunt en cours continue.
+Symfony permet de passer directement de Léa à Hugo : il quitte le premier emprunt, reprend les droits de l'administrateur, puis commence le second. L'administrateur aurait donc, pendant l'emprunt, plus de droits que Léa. `SingleImpersonation` l'interdit. Sa méthode `onSwitch()` écoute un événement, comme `onLogin()` dans [la fiche 6](06-mode-sudo.md#une-session-neuve-après-la-confirmation). Celui-ci s'appelle `SwitchUserEvent`, et Symfony l'envoie à chaque changement d'identité. Pendant un emprunt, la méthode refuse tout sauf le retour. La réponse est 403, et l'emprunt en cours continue.
 
 ### Revenir à son compte
 
@@ -96,7 +96,7 @@ La page d'erreur générale, celle d'une 403 par exemple, doit s'afficher même 
 2. Ouvrez <http://localhost:8080/admin/membres>, puis <http://localhost:8080/profil/email> : 403 les deux fois.
 3. Sur le profil, ouvrez le panneau **Security** du Profiler : le jeton est un `SwitchUserToken`.
 4. Cliquez sur **Revenir à mon compte** : vous êtes de nouveau sur la fiche, en administrateur.
-5. Ouvrez la fiche de Nathan Roux, désactivé, et celle d'`admin2@example.com` : pas de bouton.
+5. Toujours avec `admin@example.com`, ouvrez la fiche de Nathan Roux, désactivé, et celle d'`admin2@example.com` : le bouton **Voir le site en tant que…** n'y est pas. Chez Nathan, il reste seulement **Réactiver le compte**.
 
 ## Commandes officielles utilisées
 

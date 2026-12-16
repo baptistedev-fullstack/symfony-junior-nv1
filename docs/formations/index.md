@@ -27,7 +27,7 @@ Chaque fiche suit le même plan : ce que c'est, pourquoi ça existe, où le voir
 | 6 | [Le mode sudo](06-mode-sudo.md) | Est-ce toujours la même personne devant l'écran ? |
 | 7 | [L'emprunt d'identité](07-emprunt-d-identite.md) | Comment voir ce que voit un membre ? |
 | 8 | [Les tests sur PostgreSQL](08-tests-sur-postgresql.md) | Comment tester sur la vraie base, sans la salir ? |
-| 9 | [Analyse statique et couverture](09-analyse-statique-et-couverture.md) | Que trouve-t-on sans lancer le code ? |
+| 9 | [Analyse statique et couverture](09-analyse-statique-et-couverture.md) | Que disent les outils de la qualité du code et des tests ? |
 
 Lisez les fiches 1 à 4 dans l'ordre : chacune s'appuie sur la précédente. La fiche 5 est la plus utile dans un vrai travail, car presque toute application a des règles de ce genre. Les fiches 8 et 9 peuvent se lire à part.
 
@@ -85,7 +85,7 @@ Suivez une connexion, puis une page sensible, fichier par fichier.
 | 5 | [src/Repository/MemberRepository.php](../../src/Repository/MemberRepository.php) | `loadUserByIdentifier()` cherche le compte |
 | 6 | [src/Entity/Member.php](../../src/Entity/Member.php) | `normalizeEmail()` nettoie l'adresse, `getPassword()` donne l'empreinte à comparer |
 | 7 | [src/Security/AccountChecker.php](../../src/Security/AccountChecker.php) | Le mot de passe est bon : `checkPostAuth()` vérifie que le compte est actif |
-| 8 | [src/Security/PasswordConfirmation.php](../../src/Security/PasswordConfirmation.php) | `onLogin()` s'arrête tôt : Camille n'était pas connectée avant |
+| 8 | [src/Security/PasswordConfirmation.php](../../src/Security/PasswordConfirmation.php) | `onLogin()`, que Symfony appelle après chaque connexion réussie, s'arrête tôt : Camille n'était pas connectée avant |
 | 9 | [config/packages/security.yaml](../../config/packages/security.yaml) | `default_target_path: app_profile` : réponse 302 vers `/profil`, avec un nouveau cookie `PHPSESSID` |
 
 Avec un mauvais mot de passe, le parcours s'arrête à l'étape 6. Symfony redirige vers `GET /connexion`, et c'est [SecurityController](../../src/Controller/SecurityController.php) qui affiche l'erreur.
@@ -115,7 +115,7 @@ La suite dépend du temps écoulé depuis la saisie du mot de passe.
 | 5 | [src/Controller/SecurityController.php](../../src/Controller/SecurityController.php) | Après une redirection 302, `login()` demande à `PasswordConfirmation` quelle page montrer |
 | 6 | [src/Security/PasswordConfirmation.php](../../src/Security/PasswordConfirmation.php) | `isAsked()` répond oui, pour ce seul affichage |
 | 7 | [templates/security/login.html.twig](../../templates/security/login.html.twig) | « Confirmez votre mot de passe », avec l'adresse en lecture seule |
-| 8 | [src/Security/PasswordConfirmation.php](../../src/Security/PasswordConfirmation.php) | Après le bon mot de passe, `onLogin()` change le numéro de session. Retour à `/profil/mot-de-passe` |
+| 8 | [src/Security/PasswordConfirmation.php](../../src/Security/PasswordConfirmation.php) | Après le bon mot de passe, Symfony appelle de nouveau `onLogin()`, qui change cette fois le numéro de session. Retour à `/profil/mot-de-passe` |
 | 9 | [tests/Controller/SudoTest.php](../../tests/Controller/SudoTest.php) | `testSensitivePageAsksForThePasswordAfterFiveMinutes()` rejoue ce parcours |
 
 ## Pour essayer

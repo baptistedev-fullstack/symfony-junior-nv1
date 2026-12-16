@@ -28,11 +28,12 @@ HTTP n'a pas de mémoire : chaque requête arrive seule, sans lien avec la préc
 
 ## Comment lire ce code
 
-### Quatre mots à connaître
+### Cinq mots à connaître
 
 | Mot | Sens |
 |---|---|
 | **Pare-feu** (_firewall_) | La partie de Symfony qui regarde chaque requête avant votre contrôleur. Elle reconnaît la personne, et peut répondre à la place du contrôleur |
+| **Authentificateur** (_authenticator_) | Une classe du pare-feu qui sait reconnaître quelqu'un d'une certaine façon. Il y en a deux ici : le formulaire de connexion et « se souvenir de moi » |
 | **Fournisseur** (_provider_) | Ce qui retrouve un utilisateur, ici dans la table `member` |
 | **Jeton** (_token_) | L'objet qui dit « cette requête vient de tel utilisateur, avec tels rôles » |
 | **Session** | Un fichier gardé sur le serveur, qui contient le jeton entre deux requêtes. Le navigateur n'en reçoit que le numéro, dans un cookie |
@@ -88,8 +89,8 @@ Quand le formulaire est envoyé, `POST /connexion` n'atteint jamais le contrôle
 2. Il vérifie le jeton CSRF du formulaire.
 3. Il cherche le membre par son adresse.
 4. Il vérifie le mot de passe.
-5. Il demande à [AccountChecker](../../src/Security/AccountChecker.php) si le compte est actif.
-6. Il crée le jeton et l'enregistre dans la session.
+5. Il prépare le jeton, puis demande à [AccountChecker](../../src/Security/AccountChecker.php) si le compte est actif.
+6. Il enregistre le jeton dans la session.
 7. Il redirige vers la page demandée au départ, sinon vers `/profil`.
 
 Si une étape échoue, il redirige vers `/connexion`, et c'est là que le contrôleur sert : il affiche le formulaire et l'erreur.
@@ -145,7 +146,7 @@ La première crée l'entité, son dépôt et le fournisseur. La seconde crée la
 docker compose exec app php bin/console debug:firewall main
 ```
 
-Affiche les réglages du pare-feu et ses deux **authentificateurs**, les classes qui savent reconnaître quelqu'un : le formulaire et « se souvenir de moi ».
+Affiche les réglages du pare-feu et ses deux authentificateurs.
 
 Documentation officielle : [la sécurité dans Symfony](https://symfony.com/doc/8.2/security.html).
 
