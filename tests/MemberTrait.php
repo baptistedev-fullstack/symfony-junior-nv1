@@ -5,11 +5,12 @@ namespace App\Tests;
 use App\Entity\Member;
 use App\Security\Role;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
- * Crée des membres enregistrés en base ; à utiliser dans un KernelTestCase démarré.
+ * Crée des membres enregistrés en base et les connecte ; à utiliser dans un KernelTestCase démarré.
  */
 trait MemberTrait
 {
@@ -26,5 +27,28 @@ trait MemberTrait
         $entityManager->flush();
 
         return $member;
+    }
+
+    /**
+     * Passe par le vrai formulaire : loginUser() sauterait le mot de passe, le blocage des tentatives et le compte désactivé.
+     */
+    private function logIn(KernelBrowser $client, string $email = 'lea@example.com', string $password = 'un mot de passe solide', bool $rememberMe = false): void
+    {
+        $form = $client->request('GET', '/connexion')->selectButton('Se connecter')->form([
+            '_username' => $email,
+            '_password' => $password,
+        ]);
+        if ($rememberMe) {
+            $form['_remember_me']->tick();
+        }
+        $client->submit($form);
+    }
+
+    /**
+     * Les tentatives ratées sont gardées dans un cache sur disque, que le retour en arrière de la base n'efface pas.
+     */
+    private function clearLoginAttempts(): void
+    {
+        static::getContainer()->get('cache.rate_limiter')->clear();
     }
 }

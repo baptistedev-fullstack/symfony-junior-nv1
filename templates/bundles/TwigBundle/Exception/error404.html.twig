@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Page introuvable - Espace membre{% endblock %}
+
+{# Sans route trouvée, Symfony s'arrête avant d'avoir lu la session : tout le monde y semblerait déconnecté. #}
+{% block account_nav %}{% endblock %}
+
+{% block body %}
+    <h1>Cette page n'existe pas.</h1>
+    <p><a href="{{ path('app_home') }}">Retour à l'accueil</a></p>
+{% endblock %}

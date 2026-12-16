@@ -1,0 +1,98 @@
+body {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1rem;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+}
+
+main {
+    overflow-wrap: anywhere;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+}
+
+input,
+button {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.5rem;
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* Formulaire en cours d'envoi (public/js/single-submit.js) */
+button[aria-disabled="true"] {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+/* Thème de formulaire (templates/form/theme.html.twig) */
+.field {
+    margin: 0 0 1rem;
+}
+
+.help-text {
+    font-size: 0.875rem;
+    color: #555;
+}
+
+.form-errors {
+    margin: 0.25rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.form-errors li {
+    padding: 0.5rem 1rem;
+    border-left: 4px solid #b00020;
+    background: #fdecea;
+    color: #7a0016;
+}
+
+.error-label {
+    font-weight: bold;
+}
+
+.field-invalid input {
+    border: 2px solid #b00020;
+}
+
+.field-checkbox input {
+    width: auto;
+}
+
+.field-checkbox label {
+    display: inline-block;
+}
+
+a {
+    color: #0b5cad;
+}
+
+a:focus-visible,
+input:focus-visible,
+button:focus-visible {
+    outline: 3px solid #0b5cad;
+    outline-offset: 2px;
+}
+
+/* Navigation : les liens du compte et le bouton de déconnexion sur une seule ligne */
+header nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 1rem;
+    font-weight: bold;
+}
+
+header nav button {
+    width: auto;
+}

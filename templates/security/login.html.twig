@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% set heading = confirmation ? 'Confirmez votre mot de passe' : 'Connexion' %}
+
+{% block title %}{{ heading }} - Espace membre{% endblock %}
+
+{% block body %}
+    <h1>{{ heading }}</h1>
+
+    {% if confirmation %}
+        <p>Pour continuer, saisissez à nouveau votre mot de passe.</p>
+    {% elseif app.user %}
+        <p>Vous êtes déjà connecté avec l'adresse {{ app.user.email }}. <a href="{{ path('app_profile') }}">Voir mon profil</a></p>
+    {% endif %}
+
+    <form method="post" action="{{ path('app_login') }}">
+        {% if error %}
+            <ul class="form-errors" role="alert">
+                <li><span class="error-label">Erreur :</span> {{ error.messageKey|trans(error.messageData, 'security') }}</li>
+            </ul>
+        {% endif %}
+
+        <div class="field">
+            <label for="username">Adresse email</label>
+            <input type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="username" required>
+        </div>
+        <div class="field">
+            <label for="password">Mot de passe</label>
+            <input type="password" id="password" name="_password" autocomplete="current-password" required>
+        </div>
+        <div class="field field-checkbox">
+            <input type="checkbox" id="remember_me" name="_remember_me">
+            <label for="remember_me">Se souvenir de moi pendant une semaine</label>
+        </div>
+
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button type="submit">Se connecter</button>
+    </form>
+
+    {% if not app.user %}
+        <p>Pas encore de compte ? <a href="{{ path('app_register') }}">Créez-en un</a>.</p>
+    {% endif %}
+{% endblock %}

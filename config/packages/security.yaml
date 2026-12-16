@@ -24,7 +24,26 @@ security:
         main:
             lazy: true
             provider: app_user_provider
+            # Refuse un compte désactivé à la connexion, puis à chaque requête.
+            user_checker: App\Security\AccountChecker
             user_checker_on_refresh: true
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                default_target_path: app_profile
+                enable_csrf: true
+            # Cinq essais par adresse email et adresse IP ; le suivant est refusé, même avec le bon mot de passe.
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+            # Seulement si la personne coche la case.
+            remember_me:
+                lifetime: 604800 # une semaine, en secondes
+            logout:
+                path: app_logout
+                target: app_home
+                # Sans jeton, un autre site pourrait déconnecter la personne.
+                enable_csrf: true
 
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
