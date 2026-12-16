@@ -4,9 +4,7 @@ body {
     padding: 1rem;
     font-family: system-ui, sans-serif;
     line-height: 1.5;
-}
-
-main {
+    /* Coupe un nom long sans espace, dans l'en-tête comme dans la page. */
     overflow-wrap: anywhere;
 }
 

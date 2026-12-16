@@ -40,6 +40,24 @@ class ErrorPageTest extends WebTestCase
         $this->assertSelectorNotExists('a[href="/connexion"]');
     }
 
+    public function testNotFoundPageLeavesTheFlashForTheNextPage(): void
+    {
+        $client = $this->createClientWithErrorPages();
+        $this->clearLoginAttempts();
+        $this->createMember('lea@example.com');
+        $this->logIn($client);
+        $client->request('GET', '/profil/modifier');
+        $client->submitForm('Enregistrer', ['profile[name]' => 'Léa Martin']);
+
+        // Par exemple une image manquante, demandée avant la page suivante.
+        $client->request('GET', '/cette-page-n-existe-pas');
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSelectorNotExists('.flash');
+
+        $client->request('GET', '/profil');
+        $this->assertSelectorTextSame('.flash-success', 'Profil modifié.');
+    }
+
     #[DataProvider('refusedRequests')]
     public function testOtherErrorsAreInFrench(string $method, string $url, int $status): void
     {
