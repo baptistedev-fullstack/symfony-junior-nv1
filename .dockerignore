@@ -8,5 +8,3 @@ var
 vendor
 docs
 .DS_Store
-.php-cs-fixer.cache
-.phpunit.cache
