@@ -4,7 +4,10 @@ namespace App\Tests\Controller;
 
 use App\Tests\MemberTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Twig\Environment;
 
 class ErrorPageTest extends WebTestCase
@@ -13,7 +16,7 @@ class ErrorPageTest extends WebTestCase
 
     public function testNotFoundPageIsInFrench(): void
     {
-        $client = static::createClient(['debug' => false]);
+        $client = $this->createClientWithErrorPages();
 
         $crawler = $client->request('GET', '/cette-page-n-existe-pas');
 
@@ -26,7 +29,7 @@ class ErrorPageTest extends WebTestCase
 
     public function testNotFoundPageDoesNotOfferToLogInToALoggedInMember(): void
     {
-        $client = static::createClient(['debug' => false]);
+        $client = $this->createClientWithErrorPages();
         $this->clearLoginAttempts();
         $this->createMember('lea@example.com');
         $this->logIn($client);
@@ -40,7 +43,7 @@ class ErrorPageTest extends WebTestCase
     #[DataProvider('refusedRequests')]
     public function testOtherErrorsAreInFrench(string $method, string $url, int $status): void
     {
-        $client = static::createClient(['debug' => false]);
+        $client = $this->createClientWithErrorPages();
 
         $crawler = $client->request($method, $url);
 
@@ -80,5 +83,25 @@ class ErrorPageTest extends WebTestCase
         $this->assertStringNotContainsString('<link', $html);
         $this->assertStringNotContainsString('<script', $html);
         $this->assertStringContainsString('<html lang="fr">', $html);
+    }
+
+    /**
+     * Montre les pages d'erreur des visiteurs, et non la page d'exception des développeurs.
+     *
+     * Avec createClient(['debug' => false]), Symfony ne relirait ni les gabarits ni les routes modifiés :
+     * ces tests resteraient verts sur une ancienne version du site.
+     */
+    private function createClientWithErrorPages(): KernelBrowser
+    {
+        $client = static::createClient();
+        // Le même noyau sert toutes les requêtes, sinon l'écouteur disparaîtrait après la première.
+        $client->disableReboot();
+        static::getContainer()->get('event_dispatcher')->addListener(
+            KernelEvents::REQUEST,
+            static fn (RequestEvent $event) => $event->getRequest()->attributes->set('showException', false),
+            4096,
+        );
+
+        return $client;
     }
 }
