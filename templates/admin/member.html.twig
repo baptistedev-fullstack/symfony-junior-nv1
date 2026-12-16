@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ member.name }} - Espace membre{% endblock %}
+
+{% block body %}
+    <h1>{{ member.name }}</h1>
+
+    <dl>
+        <dt>Adresse email</dt>
+        <dd>{{ member.email }}</dd>
+        <dt>Rôle</dt>
+        <dd>{{ member.role.label }}</dd>
+        <dt>Statut</dt>
+        <dd>{{ member.enabled ? 'Actif' : 'Désactivé' }}</dd>
+    </dl>
+
+    {# Cacher un bouton ne protège rien : chaque action repose la même question au voter. #}
+    <div class="actions">
+        {% if is_granted(constant('App\\Security\\Voter\\MemberVoter::CHANGE_STATUS'), member) %}
+            <form method="post" action="{{ path('app_admin_member_status', {id: member.id}) }}">
+                <input type="hidden" name="status" value="{{ member.enabled ? 'disabled' : 'enabled' }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('member_status') }}">
+                <button type="submit">{{ member.enabled ? 'Désactiver le compte' : 'Réactiver le compte' }}</button>
+            </form>
+        {% endif %}
+        {% if is_granted(constant('App\\Security\\Voter\\MemberVoter::CHANGE_ROLE'), member) %}
+            <a href="{{ path('app_admin_member_role', {id: member.id}) }}">Changer le rôle</a>
+        {% endif %}
+        {% if is_granted(constant('App\\Security\\Voter\\MemberVoter::IMPERSONATE'), member) %}
+            {{ impersonation_button('Voir le site en tant que ' ~ member.name, member.email, path('app_home')) }}
+        {% endif %}
+    </div>
+
+    <p><a href="{{ path('app_admin_members') }}">Retour aux membres</a></p>
+{% endblock %}

@@ -6,3 +6,4 @@ framework:
             - authenticate
             - logout
             - switch_user
+            - member_status

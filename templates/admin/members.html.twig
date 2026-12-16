@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Membres - Espace membre{% endblock %}
+
+{% block body %}
+    <h1 id="members">Membres</h1>
+
+    <p>{{ total }} membre{{ total > 1 ? 's' }}</p>
+
+    {# tabindex : sans lui, le clavier ne pourrait pas faire défiler le tableau dans tous les navigateurs. #}
+    <div class="table-scroll" role="region" aria-labelledby="members" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Nom</th>
+                    <th scope="col">Adresse email</th>
+                    <th scope="col">Rôle</th>
+                    <th scope="col">Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                    <tr>
+                        <th scope="row"><a href="{{ path('app_admin_member', {id: member.id}) }}">{{ member.name }}</a></th>
+                        <td>{{ member.email }}</td>
+                        <td>{{ member.role.label }}</td>
+                        <td>{{ member.enabled ? 'Actif' : 'Désactivé' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_count > 1 %}
+        <nav aria-label="Pages" class="pagination">
+            <p>Page {{ page }} sur {{ page_count }}</p>
+            <ul>
+                {% for number in 1..page_count %}
+                    <li><a href="{{ path('app_admin_members', number > 1 ? {page: number} : {}) }}"{{ number == page ? ' aria-current="page"' }}>{{ number }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+{% endblock %}

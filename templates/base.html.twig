@@ -21,12 +21,22 @@
         {% endif %}
     </head>
     <body>
+        {% if is_granted('IS_IMPERSONATOR') %}
+            <div class="impersonation" role="region" aria-label="Emprunt d'identité">
+                <p>Vous voyez le site en tant que {{ app.user.name }}.</p>
+                {{ impersonation_exit_button('Revenir à mon compte', path('app_admin_member', {id: app.user.id})) }}
+            </div>
+        {% endif %}
+
         <header>
             <nav aria-label="Navigation principale">
                 <a href="{{ path('app_home') }}">Espace membre</a>
                 {% block account_nav %}
                     {% if app.user %}
                         <a href="{{ path('app_profile') }}">Mon profil</a>
+                        {% if is_granted(constant('App\\Security\\Voter\\MemberVoter::VIEW')) %}
+                            <a href="{{ path('app_admin_members') }}">Membres</a>
+                        {% endif %}
                         <span class="member-name">{{ app.user.name }}</span>
                         {{ logout_button('Se déconnecter') }}
                     {% else %}

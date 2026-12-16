@@ -3,20 +3,14 @@
 namespace App\Tests\Controller;
 
 use App\Entity\Member;
-use App\Security\Role;
 use App\Tests\MemberTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\HttpKernel\Event\RequestEvent;
-use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Les pages sensibles demandent un mot de passe saisi depuis moins de cinq minutes.
@@ -279,34 +273,6 @@ class SudoTest extends WebTestCase
     {
         yield 'profil' => ['/profil'];
         yield 'nom' => ['/profil/modifier'];
-    }
-
-    /**
-     * L'emprunt d'identité n'a pas encore de page : on écrit en session le jeton que Symfony y mettrait.
-     */
-    #[DataProvider('sensitivePages')]
-    public function testSensitivePageIsForbiddenWhileImpersonating(string $url): void
-    {
-        $member = static::getContainer()->get(EntityManagerInterface::class)->getRepository(Member::class)->findOneBy(['email' => 'lea@example.com']);
-        $admin = $this->createMember('admin@example.com', Role::Admin);
-        $token = new SwitchUserToken($member, 'main', $member->getRoles(), new UsernamePasswordToken($admin, 'main', $admin->getRoles()));
-        $session = static::getContainer()->get('session.factory')->createSession();
-        $session->set('_security_main', serialize($token));
-        $session->save();
-        $this->client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
-
-        // L'emprunt est bien actif : les pages ordinaires s'ouvrent au nom du membre.
-        $this->client->request('GET', '/profil');
-        $this->assertSelectorTextContains('main dl', 'lea@example.com');
-
-        $this->client->disableReboot();
-        // Montre la page d'erreur des visiteurs, et non celle des développeurs.
-        static::getContainer()->get('event_dispatcher')->addListener(KernelEvents::REQUEST, static fn (RequestEvent $event) => $event->getRequest()->attributes->set('showException', false), 4096);
-        foreach (['GET', 'POST'] as $method) {
-            $this->client->request($method, $url);
-            $this->assertResponseStatusCodeSame(403);
-            $this->assertSelectorTextSame('h1', 'Action impossible pendant un emprunt d\'identité.');
-        }
     }
 
     private function askForConfirmation(): Crawler

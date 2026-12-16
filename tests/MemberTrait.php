@@ -45,6 +45,38 @@ trait MemberTrait
     }
 
     /**
+     * Envoie un formulaire que la page ne propose pas, avec un jeton et une origine justes : seul le droit peut manquer.
+     *
+     * @param array<string, mixed> $fields
+     */
+    private function forgePost(KernelBrowser $client, string $url, array $fields = []): void
+    {
+        $client->request('POST', $url, $fields + ['_csrf_token' => 'csrf-token'], server: ['HTTP_ORIGIN' => 'http://localhost']);
+    }
+
+    /**
+     * Passe par le bouton de la fiche du membre, avec un client déjà connecté en administrateur ou en responsable.
+     */
+    private function impersonate(KernelBrowser $client, Member $member): void
+    {
+        $client->request('GET', '/admin/membres/'.$member->getId());
+        $client->submitForm('Voir le site en tant que '.$member->getName());
+        $client->followRedirect();
+        $this->assertSelectorTextContains('.impersonation', 'Vous voyez le site en tant que '.$member->getName().'.');
+    }
+
+    private function findMember(string $email): Member
+    {
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        // Relit la base, et non les objets gardés en mémoire par la requête précédente.
+        $entityManager->clear();
+        $member = $entityManager->getRepository(Member::class)->findOneBy(['email' => $email]);
+        $this->assertNotNull($member);
+
+        return $member;
+    }
+
+    /**
      * Un second navigateur qui a volé le cookie de session du premier, sans celui de « se souvenir de moi ».
      */
     private function copySession(KernelBrowser $client): KernelBrowser

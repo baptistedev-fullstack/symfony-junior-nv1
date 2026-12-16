@@ -6,6 +6,7 @@ use App\Tests\MemberTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Symfony laisse une nouvelle page ouverte à tous tant que rien ne la protège : ce test oblige à choisir.
@@ -47,6 +48,23 @@ class PageProtectionTest extends WebTestCase
                 $target = $response->isRedirect() ? parse_url((string) $response->headers->get('Location'), \PHP_URL_PATH) : null;
                 $this->assertSame('/connexion', $target, sprintf('%s %s (route %s) répond %d à un visiteur, au lieu de l\'envoyer à la connexion.', $method, $url, $name, $response->getStatusCode()));
             }
+        }
+    }
+
+    /**
+     * « access_control » refuse déjà toute l'administration aux membres : sans ce test, l'oubli d'un attribut ne se verrait pas.
+     */
+    public function testEveryAdminPageIsAlsoProtectedByItsOwnAttribute(): void
+    {
+        $routes = array_filter($this->protectedRoutes(), static fn (Route $route): bool => str_starts_with($route->getPath(), '/admin'));
+        $this->assertArrayHasKey('app_admin_members', $routes);
+
+        foreach ($routes as $name => $route) {
+            $attributes = \ReflectionMethod::createFromMethodName($route->getDefault('_controller'))->getAttributes(IsGranted::class);
+            $rights = array_map(static fn (\ReflectionAttribute $attribute): mixed => $attribute->newInstance()->attribute, $attributes);
+            // L'envoi d'un emprunt passe par le pare-feu, qui interroge lui-même le voter.
+            $expected = 'app_impersonate' === $name ? '/^ROLE_USER$/' : '/^MEMBER_/';
+            $this->assertNotEmpty(array_filter($rights, static fn (mixed $right): bool => \is_string($right) && 1 === preg_match($expected, $right)), $name);
         }
     }
 
