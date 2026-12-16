@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Changer mon adresse email - Espace membre{% endblock %}
+
+{% block body %}
+    <h1>Changer mon adresse email</h1>
+
+    <p>Vous vous connecterez ensuite avec la nouvelle adresse. Vos autres appareils seront déconnectés.</p>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit">Changer mon adresse email</button>
+    {{ form_end(form) }}
+
+    <p><a href="{{ path('app_profile') }}">Retour à mon profil</a></p>
+{% endblock %}

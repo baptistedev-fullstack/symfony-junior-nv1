@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier mon nom - Espace membre{% endblock %}
+
+{% block body %}
+    <h1>Modifier mon nom</h1>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit">Enregistrer</button>
+    {{ form_end(form) }}
+
+    <p><a href="{{ path('app_profile') }}">Retour à mon profil</a></p>
+{% endblock %}

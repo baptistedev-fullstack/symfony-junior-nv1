@@ -72,6 +72,29 @@ button[aria-disabled="true"] {
     display: inline-block;
 }
 
+/* Adresse du compte, montrée sans pouvoir être changée (confirmation du mot de passe) */
+input[readonly] {
+    background: #eee;
+}
+
+/* Messages */
+.flash {
+    margin: 0 0 1rem;
+    padding: 0.5rem 1rem;
+    border-left: 4px solid;
+}
+
+.flash-success {
+    border-color: #1b7f3b;
+    background: #e8f5ec;
+}
+
+.flash-error {
+    border-color: #b00020;
+    background: #fdecea;
+    color: #7a0016;
+}
+
 a {
     color: #0b5cad;
 }

@@ -1,5 +1,7 @@
 {# Page autonome : elle doit s'afficher même si la session, la base ou un gabarit commun est en panne.
-   Elle sert pour toutes les erreurs sauf 404 (403, 405, 500…) et n'affiche aucun détail technique. #}
+   Elle sert pour toutes les erreurs sauf 404 (403, 405, 500…) et n'affiche aucun détail technique.
+   Le seul message repris de l'exception est le nôtre, reconnu mot pour mot. #}
+{% set refusal = constant('App\\Security\\SensitiveAction::REFUSAL') %}
 <!DOCTYPE html>
 <html lang="fr">
     <head>
@@ -13,7 +15,7 @@
     </head>
     <body>
         <main>
-            <h1>Une erreur est survenue.</h1>
+            <h1>{{ exception.message == refusal ? refusal : 'Une erreur est survenue.' }}</h1>
             <p><a href="/">Retour à l'accueil</a></p>
         </main>
     </body>

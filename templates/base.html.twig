@@ -27,6 +27,7 @@
                 {% block account_nav %}
                     {% if app.user %}
                         <a href="{{ path('app_profile') }}">Mon profil</a>
+                        <span class="member-name">{{ app.user.name }}</span>
                         {{ logout_button('Se déconnecter') }}
                     {% else %}
                         <a href="{{ path('app_register') }}">Créer un compte</a>
@@ -37,6 +38,13 @@
         </header>
 
         <main>
+            {% for message in app.flashes('success') %}
+                <p class="flash flash-success" role="status">{{ message }}</p>
+            {% endfor %}
+            {% for message in app.flashes('error') %}
+                <p class="flash flash-error" role="alert">{{ message }}</p>
+            {% endfor %}
+
             {% block body %}{% endblock %}
         </main>
     </body>

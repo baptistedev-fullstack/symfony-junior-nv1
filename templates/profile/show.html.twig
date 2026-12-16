@@ -11,4 +11,10 @@
         <dt>Adresse email</dt>
         <dd>{{ member.email }}</dd>
     </dl>
+
+    <ul>
+        <li><a href="{{ path('app_profile_edit') }}">Modifier mon nom</a></li>
+        <li><a href="{{ path('app_profile_email') }}">Changer mon adresse email</a></li>
+        <li><a href="{{ path('app_profile_password') }}">Changer mon mot de passe</a></li>
+    </ul>
 {% endblock %}
