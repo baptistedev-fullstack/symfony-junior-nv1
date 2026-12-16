@@ -12,7 +12,8 @@
 #
 # Il se connecte avec les comptes des fixtures (mot de passe public, réservé au développement) :
 # il ne sert pas sur une base d'utilisateurs réels. Il ne modifie aucune donnée, mais ses deux échecs de connexion
-# comptent dans la limite de tentatives, qui se vide d'elle-même au bout de quinze minutes.
+# comptent dans la limite de 25 échecs par adresse IP : une douzaine de passages en quinze minutes l'épuisent.
+# Les connexions suivantes sont alors refusées, même justes, jusqu'à quinze minutes après le premier échec.
 # Compatible bash 3.2 (macOS) et Ubuntu 24.04. Demande curl 7.71 ou plus (--retry-all-errors).
 set -u
 
@@ -89,7 +90,9 @@ se_connecter() {
   [ "$statut" = "302" ] \
     || echec "connexion de $2" "attendu : statut 302" "reçu    : statut $statut"
   [ "$(emplacement)" = "$site/profil" ] \
-    || echec "connexion de $2" "attendu : redirection vers $site/profil" "reçu    : $(emplacement)"
+    || echec "connexion de $2" "attendu : redirection vers $site/profil" "reçu    : $(emplacement)" \
+      "Les fixtures sont-elles chargées ? Après une douzaine de passages en quinze minutes, la limite par adresse IP" \
+      "refuse aussi les bons mots de passe : attendez quinze minutes."
   echo "OK : connexion de $2 -> 302 vers /profil"
 }
 
@@ -100,6 +103,9 @@ verifier_statut "profil refusé au visiteur" "/profil" 302
   || echec "profil refusé au visiteur" "attendu : redirection vers $site/connexion" "reçu    : $(emplacement)"
 echo "OK : /profil mène à la connexion"
 verifier_statut "administration refusée au visiteur" "/admin/membres" 302
+[ "$(emplacement)" = "$site/connexion" ] \
+  || echec "administration refusée au visiteur" "attendu : redirection vers $site/connexion" "reçu    : $(emplacement)"
+echo "OK : /admin/membres mène à la connexion"
 verifier_statut "page inexistante" "/cette-page-n-existe-pas" 404
 
 echo "== Connexion d'un membre =="
