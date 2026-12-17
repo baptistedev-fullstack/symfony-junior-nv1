@@ -83,6 +83,8 @@ class SessionTest extends WebTestCase
 
         $this->client->submitForm('Se déconnecter');
 
+        // Le bouton Précédent ne doit pas rouvrir les pages privées gardées par le navigateur.
+        $this->assertResponseHeaderSame('Clear-Site-Data', '"cache"');
         $this->assertNull($this->client->getCookieJar()->get('REMEMBERME'));
         $this->assertProfileIsRefused();
     }

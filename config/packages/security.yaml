@@ -45,6 +45,8 @@ security:
                 target: app_home
                 # Sans jeton, un autre site pourrait déconnecter la personne.
                 enable_csrf: true
+                # Vide le cache du navigateur : le bouton Précédent ne rouvre plus les pages privées sur un ordinateur partagé.
+                clear_site_data: [cache]
             # https://symfony.com/doc/current/security/impersonating_user.html
             switch_user:
                 # Cette route n'accepte que POST : un lien ne peut pas lancer un emprunt.

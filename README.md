@@ -142,6 +142,7 @@ Elles sont assumées à ce niveau :
 - **L'inscription révèle qu'une adresse est déjà prise**, et rien ne limite le nombre d'envois de ce formulaire. Voir [la fiche 3](docs/formations/03-connexion-et-attaques.md#ce-que-la-limite-ne-bloque-pas).
 - **La limite de tentatives dépend de l'adresse IP.** 25 échecs depuis une même adresse bloquent toutes les personnes qui la partagent. Dans Docker, tous les visiteurs ont la même.
 - **Une copie du cookie « se souvenir de moi » survit à la déconnexion.** Elle reste valable jusqu'à sa date limite, une semaine au plus, ou jusqu'à un changement de mot de passe ou d'adresse. Voir [la fiche 4](docs/formations/04-sessions-et-se-souvenir-de-moi.md#un-cookie-signé-et-non-chiffré).
+- **Le bouton Précédent après la déconnexion** n'efface les pages privées que si le navigateur gère `Clear-Site-Data`, en HTTPS ou sur `localhost`. Voir [la fiche 4](docs/formations/04-sessions-et-se-souvenir-de-moi.md#le-bouton-précédent-après-la-déconnexion).
 - **Aucun journal des actions d'administration** : rien ne garde la trace de qui a désactivé un compte ou emprunté une identité.
 - **Une saisie envoyée après cinq minutes est perdue** sur les pages sensibles. Voir [la fiche 6](docs/formations/06-mode-sudo.md#un-envoi-trop-tardif-est-perdu).
 - **Deux responsables peuvent se retirer leur rôle l'un à l'autre au même moment**, et il n'en reste aucun. La commande `app:member:role` répare. Voir [la fiche 5](docs/formations/05-roles-et-voters.md#deux-limites-liées-au-temps).

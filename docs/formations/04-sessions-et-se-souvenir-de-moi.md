@@ -19,7 +19,7 @@ Il a une conséquence importante : **qui a le cookie a la session**. Le serveur 
 
 ## Où le voir dans ce projet
 
-- [config/packages/security.yaml](../../config/packages/security.yaml) : `remember_me` et `user_checker_on_refresh`.
+- [config/packages/security.yaml](../../config/packages/security.yaml) : `remember_me`, `user_checker_on_refresh` et `clear_site_data`.
 - [config/packages/framework.yaml](../../config/packages/framework.yaml) : `session`.
 - [src/Entity/Member.php](../../src/Entity/Member.php) : `__serialize()`, ce que la session garde du membre.
 - [src/Security/AccountChecker.php](../../src/Security/AccountChecker.php) : le refus des comptes désactivés.
@@ -106,6 +106,20 @@ Symfony change le numéro à la connexion, et à ce moment-là seulement : pour 
 
 `migrate()` donne un nouveau numéro à la session. `true` supprime l'ancienne : la copie du pirate ne mène plus à rien. La méthode `renewAccess()` crée aussi un nouveau cookie `REMEMBERME`, seulement si la personne en avait un : l'ancien n'est plus valable.
 
+### Le bouton Précédent après la déconnexion
+
+La session est bien fermée, mais le navigateur garde une copie des pages déjà vues. Sur un ordinateur partagé, le bouton Précédent pouvait donc réafficher la liste des membres ou le profil de la personne partie, sans rien demander au serveur. Le `logout` du pare-feu envoie maintenant l'en-tête `Clear-Site-Data: "cache"`, qui demande au navigateur d'oublier ces copies :
+
+```yaml
+            logout:
+                path: app_logout
+                target: app_home
+                enable_csrf: true
+                clear_site_data: [cache]
+```
+
+Cela dépend du navigateur : certains ne gèrent pas cet en-tête, et il n'est pris en compte qu'en HTTPS ou sur `localhost`. Sur un autre navigateur, ou en HTTP sur une autre adresse, la copie peut rester.
+
 ### La durée d'une session
 
 PHP peut supprimer une session restée 24 minutes sans visite : c'est son réglage `session.gc_maxlifetime`, de 1 440 secondes. Il fait ce ménage de temps en temps, pas à la minute près. La personne doit alors se reconnecter, sauf si elle a coché « Se souvenir de moi ».
@@ -125,6 +139,8 @@ Dans Docker, les sessions sont dans le conteneur : le recréer les ferme toutes,
    ```
 
    `testMemberDisabledWhileLoggedInIsSentBackToLogin` échoue. Remettez `true`.
+
+6. Connectez-vous, ouvrez `/profil`, déconnectez-vous, puis appuyez sur Précédent : vous arrivez sur `/connexion`, et non sur le profil. Retirez `clear_site_data` de [security.yaml](../../config/packages/security.yaml) pour comparer, si votre navigateur le permet.
 
 ## Commandes officielles utilisées
 
