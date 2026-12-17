@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Membres - Espace membre{% endblock %}
+
+{% block body %}
+    <h1 id="members">Membres</h1>
+
+    <p>{{ total }} membre{{ total > 1 ? 's' }}</p>
+
+    {# Sur un petit écran, le CSS empile les cellules : les attributs « role » gardent alors le sens du tableau
+       pour les lecteurs d'écran, et « data-label » répète le titre de la colonne. #}
+    <table role="table" aria-labelledby="members">
+        <thead role="rowgroup">
+            <tr role="row">
+                <th role="columnheader" scope="col">Nom</th>
+                <th role="columnheader" scope="col">Adresse email</th>
+                <th role="columnheader" scope="col">Rôle</th>
+                <th role="columnheader" scope="col">Statut</th>
+            </tr>
+        </thead>
+        <tbody role="rowgroup">
+            {% for member in members %}
+                <tr role="row">
+                    <th role="rowheader" scope="row"><a href="{{ path('app_admin_member', {id: member.id}) }}">{{ member.name }}</a></th>
+                    <td role="cell" data-label="Adresse email">{{ member.email }}</td>
+                    <td role="cell" data-label="Rôle">{{ member.role.label }}</td>
+                    <td role="cell" data-label="Statut">{{ member.enabled ? 'Actif' : 'Désactivé' }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_count > 1 %}
+        <nav aria-label="Pages" class="pagination">
+            {% if page > 1 %}
+                <a href="{{ path('app_admin_members', page > 2 ? {page: page - 1} : {}) }}" rel="prev">Page précédente</a>
+            {% endif %}
+            <span>Page {{ page }} sur {{ page_count }}</span>
+            {% if page < page_count %}
+                <a href="{{ path('app_admin_members', {page: page + 1}) }}" rel="next">Page suivante</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

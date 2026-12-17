@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un compte - Espace membre{% endblock %}
+
+{% block body %}
+    <h1>Créer un compte</h1>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit">Créer mon compte</button>
+    {{ form_end(form) }}
+
+    <p>Vous avez déjà un compte ? <a href="{{ path('app_login') }}">Connectez-vous</a>.</p>
+{% endblock %}

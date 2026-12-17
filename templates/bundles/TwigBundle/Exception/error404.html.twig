@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Page introuvable - Espace membre{% endblock %}
+
+{# Sans route trouvée, Symfony s'arrête avant d'avoir lu la session : tout le monde y semblerait déconnecté.
+   Pour la même raison, le bandeau d'emprunt d'identité n'y apparaît pas. #}
+{% block account_nav %}{% endblock %}
+
+{# Lire un message l'efface : une image manquante ferait disparaître celui de la page suivante. #}
+{% block flashes %}{% endblock %}
+
+{% block body %}
+    <h1>Cette page n'existe pas.</h1>
+    <p><a href="{{ path('app_home') }}">Retour à l'accueil</a></p>
+{% endblock %}

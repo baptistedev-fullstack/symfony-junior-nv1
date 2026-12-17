@@ -1,0 +1,217 @@
+body {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1rem;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    /* Coupe un nom long sans espace, dans l'en-tête comme dans la page. */
+    overflow-wrap: anywhere;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+}
+
+input,
+select,
+button {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.5rem;
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* Formulaire en cours d'envoi (public/js/single-submit.js) */
+button[aria-disabled="true"] {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+/* Thème de formulaire (templates/form/theme.html.twig) */
+.field {
+    margin: 0 0 1rem;
+}
+
+.help-text {
+    font-size: 0.875rem;
+    color: #555;
+}
+
+.form-errors {
+    margin: 0.25rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.form-errors li {
+    padding: 0.5rem 1rem;
+    border-left: 4px solid #b00020;
+    background: #fdecea;
+    color: #7a0016;
+}
+
+.error-label {
+    font-weight: bold;
+}
+
+.field-invalid input,
+.field-invalid select {
+    border: 2px solid #b00020;
+}
+
+.field-checkbox input {
+    width: auto;
+}
+
+.field-checkbox label {
+    display: inline-block;
+}
+
+/* Adresse du compte, montrée sans pouvoir être changée (confirmation du mot de passe) */
+input[readonly] {
+    background: #eee;
+}
+
+/* Messages */
+.flash {
+    margin: 0 0 1rem;
+    padding: 0.5rem 1rem;
+    border-left: 4px solid;
+}
+
+.flash-success {
+    border-color: #1b7f3b;
+    background: #e8f5ec;
+}
+
+.flash-error {
+    border-color: #b00020;
+    background: #fdecea;
+    color: #7a0016;
+}
+
+a {
+    color: #0b5cad;
+}
+
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+    outline: 3px solid #0b5cad;
+    outline-offset: 2px;
+}
+
+/* Navigation : les liens du compte et le bouton de déconnexion sur une seule ligne */
+header nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 1rem;
+    font-weight: bold;
+}
+
+header nav button {
+    width: auto;
+}
+
+/* Bandeau d'emprunt d'identité (templates/base.html.twig) */
+.impersonation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin: 0 0 1rem;
+    padding: 0.5rem 1rem;
+    border: 2px solid #8a5a00;
+    background: #fff4d6;
+}
+
+.impersonation p {
+    margin: 0;
+    font-weight: bold;
+}
+
+.impersonation button {
+    width: auto;
+}
+
+/* Administration */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.5rem;
+    border-bottom: 1px solid #ccc;
+    text-align: left;
+}
+
+/* À côté d'un nom ou d'une adresse très longs, les mots courts restent entiers */
+thead th,
+td:nth-child(n + 3) {
+    overflow-wrap: normal;
+}
+
+/* Petit écran : chaque membre devient un bloc, une ligne par information */
+@media (max-width: 40rem) {
+    /* Cachés à l'écran seulement : les lecteurs d'écran lisent toujours les titres des colonnes. */
+    thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    table,
+    tbody,
+    tbody tr,
+    tbody th,
+    tbody td {
+        display: block;
+    }
+
+    tbody tr {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #ccc;
+    }
+
+    tbody th,
+    tbody td {
+        padding: 0.125rem 0;
+        border: 0;
+    }
+
+    td[data-label]::before {
+        content: attr(data-label) " : ";
+        color: #555;
+    }
+}
+
+.actions {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+}
+
+.actions button {
+    width: auto;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 1rem 0;
+}

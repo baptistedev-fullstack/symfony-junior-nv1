@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1>Espace membre</h1>
+
+    {% if app.user %}
+        <p>Bonjour {{ app.user.name }}.</p>
+        <p><a href="{{ path('app_profile') }}">Voir mon profil</a></p>
+    {% else %}
+        <p>Créez un compte pour accéder à votre profil.</p>
+        <p><a href="{{ path('app_register') }}">Créer un compte</a></p>
+        <p>Vous avez déjà un compte ? <a href="{{ path('app_login') }}">Connectez-vous</a>.</p>
+    {% endif %}
+{% endblock %}

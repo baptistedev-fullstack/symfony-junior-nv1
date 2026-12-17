@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% set heading = confirmation ? 'Confirmez votre mot de passe' : 'Connexion' %}
+
+{% block title %}{{ heading }} - Espace membre{% endblock %}
+
+{% block body %}
+    <h1>{{ heading }}</h1>
+
+    {% if confirmation %}
+        <p>Cette action est sensible : saisissez de nouveau votre mot de passe.</p>
+    {% elseif app.user %}
+        <p>Vous êtes déjà connecté avec l'adresse {{ app.user.email }}. <a href="{{ path('app_profile') }}">Voir mon profil</a></p>
+    {% endif %}
+
+    <form method="post" action="{{ path('app_login') }}">
+        {% if error %}
+            <ul class="form-errors" role="alert">
+                <li><span class="error-label">Erreur :</span> {{ error.messageKey|trans(error.messageData, 'security') }}</li>
+            </ul>
+        {% endif %}
+
+        <div class="field">
+            <label for="username">Adresse email</label>
+            {# À la confirmation, on montre le compte connecté ; pour en changer, il faut se déconnecter. #}
+            <input type="email" id="username" name="_username" value="{{ confirmation ? app.user.email : last_username }}" autocomplete="username" required{{ confirmation ? ' readonly' }}>
+        </div>
+        <div class="field">
+            <label for="password">Mot de passe</label>
+            <input type="password" id="password" name="_password" autocomplete="current-password" required>
+        </div>
+        {% if not confirmation %}
+            <div class="field field-checkbox">
+                <input type="checkbox" id="remember_me" name="_remember_me">
+                <label for="remember_me">Se souvenir de moi pendant une semaine</label>
+            </div>
+        {% elseif keep_remember_me %}
+            {# Sans ce champ, Symfony effacerait le cookie que la personne avait demandé. #}
+            <input type="hidden" name="_remember_me" value="1">
+        {% endif %}
+
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button type="submit">{{ confirmation ? 'Confirmer' : 'Se connecter' }}</button>
+    </form>
+
+    {% if not app.user %}
+        <p>Pas encore de compte ? <a href="{{ path('app_register') }}">Créez-en un</a>.</p>
+    {% endif %}
+{% endblock %}

@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Welcome!{% endblock %}</title>
+        <title>{% block title %}Espace membre{% endblock %}</title>
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
         {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         {% endblock %}
 
         {% block javascripts %}
+            <script src="{{ asset('js/single-submit.js') }}" defer></script>
         {% endblock %}
 
         {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
@@ -19,6 +21,43 @@
         {% endif %}
     </head>
     <body>
-        {% block body %}{% endblock %}
+        {% if is_granted('IS_IMPERSONATOR') %}
+            <div class="impersonation" role="region" aria-label="Emprunt d'identité">
+                <p>Vous voyez le site en tant que {{ app.user.name }}.</p>
+                {{ impersonation_exit_button('Revenir à mon compte', path('app_admin_member', {id: app.user.id})) }}
+            </div>
+        {% endif %}
+
+        <header>
+            <nav aria-label="Navigation principale">
+                <a href="{{ path('app_home') }}">Espace membre</a>
+                {% block account_nav %}
+                    {% if app.user %}
+                        <a href="{{ path('app_profile') }}">Mon profil</a>
+                        {% if is_granted(constant('App\\Security\\Voter\\MemberVoter::VIEW')) %}
+                            <a href="{{ path('app_admin_members') }}">Membres</a>
+                        {% endif %}
+                        <span class="member-name">{{ app.user.name }}</span>
+                        {{ logout_button('Se déconnecter') }}
+                    {% else %}
+                        <a href="{{ path('app_register') }}">Créer un compte</a>
+                        <a href="{{ path('app_login') }}">Se connecter</a>
+                    {% endif %}
+                {% endblock %}
+            </nav>
+        </header>
+
+        <main>
+            {% block flashes %}
+                {% for message in app.flashes('success') %}
+                    <p class="flash flash-success" role="status">{{ message }}</p>
+                {% endfor %}
+                {% for message in app.flashes('error') %}
+                    <p class="flash flash-error" role="alert">{{ message }}</p>
+                {% endfor %}
+            {% endblock %}
+
+            {% block body %}{% endblock %}
+        </main>
     </body>
 </html>
