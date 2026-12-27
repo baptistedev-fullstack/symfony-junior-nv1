@@ -2,7 +2,7 @@
 # Elle tourne en mode debug et en root, avec les valeurs de développement de .env et de .env.dev,
 # et les fixtures y créent des comptes de démonstration dont le mot de passe est public.
 # L'image de production vient à un niveau suivant.
-FROM dunglas/frankenphp:1.13.5-php8.5.12-trixie
+FROM dunglas/frankenphp:1.14.3-php8.5.14-trixie
 
 # intl : formats de Symfony. pdo_pgsql : pilote PostgreSQL. pcov : mesure de la couverture des tests.
 RUN install-php-extensions @composer intl zip pdo_pgsql pcov
