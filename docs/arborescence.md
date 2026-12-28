@@ -172,6 +172,7 @@ Les fichiers `.env.local`, `.env.local.php` et `.env.*.local` sont personnels : 
 | Fichier | Rôle |
 |---|---|
 | [bootstrap.php](../tests/bootstrap.php) | Le démarrage des tests (recette) |
+| [TrustedHostsTest.php](../tests/TrustedHostsTest.php) | Un hôte inconnu est refusé, les deux noms locaux sont acceptés |
 | [object-manager.php](../tests/object-manager.php) | Ce que PHPStan lance pour connaître les types de Doctrine |
 | [MemberTrait.php](../tests/MemberTrait.php) | La création de membres et la connexion par le vrai formulaire |
 | [InvisibleSpaces.php](../tests/InvisibleSpaces.php) | La liste calculée des espaces Unicode |
