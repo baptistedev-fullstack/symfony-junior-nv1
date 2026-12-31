@@ -29,6 +29,8 @@ Pour PostgreSQL, seul le numéro majeur est fixé : l'image `16-alpine` contenai
 
 Les paquets Symfony n'ont pas tous le même numéro de correctif. C'est normal : un composant sans changement ne reçoit pas de nouvelle version.
 
+**Un paquet du système n'a pas de version figée : `linux-libc-dev`.** Il vient de l'image de base et contient des fichiers du noyau Linux, utiles à la compilation. Des failles y ont été corrigées après la construction de cette image. Le `Dockerfile` installe donc la version la plus récente, celle du jour de la construction. La ligne est à retirer quand une image de base plus récente contient la correction.
+
 ## Paquets de production (`require`)
 
 | Paquet | Version | Rôle |
